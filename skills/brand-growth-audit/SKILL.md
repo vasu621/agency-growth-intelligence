@@ -160,7 +160,7 @@ user a one-line progress update.
 | S4 | When S3b is also done: `AG matrix "AUDIT_DIR"` → `08-competitor-matrix.md/.json`. |
 | S5 | Agent `growth-director` with `TASK: score` → `09-strategy-scores.json`, `AG score` → `09-strategy-prioritization.md`, and `09b-action-plan.md` (Start / Do more / Fix / Keep / Stop + master list). If 09 is missing afterwards, run `AG score "AUDIT_DIR"` yourself and fix errors with the agent. Then `AG scorecard "AUDIT_DIR"` again (now the gaps are ranked by lever fit). |
 | S6 + S7 + S8 | **Launch three agents in one message, in parallel:** `creative-strategist` → `10-creative-strategy.md`; `growth-director` with `TASK: roadmap` → `11-90-day-growth-roadmap.md` (it plans production volume from 09 and 07; it does not wait for 10); `evidence-auditor` with `SCOPE: research` → `12-evidence-check.md` (checks 01–09b). When all three are done, run `AG check "AUDIT_DIR"` yourself (it keeps the auditor's manual section) and read the new 10 and 11 once for untagged competitor claims or numbers without "(estimate)"; fix those lines directly. No second auditor run. |
-| S9 | `AG draft-report "AUDIT_DIR"` → `FINAL-brand-growth-audit.md` with every heading, the header line and all data tables already filled in by Python. You only replace each `<!-- WRITE: ... -->` marker with the text it asks for (see below), and fix the brand name in the title if needed. Then `AG render "AUDIT_DIR"` → `.html`, `.xlsx` and `DASHBOARD.html` (it builds `00-at-a-glance.md`, puts it at the top of the report, the first Excel tab and the dashboard, and reruns the check). If `unwritten_parts` > 0 or it reports missing sections, fix them and render again. |
+| S9 | `AG draft-report "AUDIT_DIR"` → `FINAL-brand-growth-audit.md` with every heading, the header line and all data tables already filled in by Python. You only replace each `<!-- WRITE: ... -->` marker with the text it asks for (see below), and fix the brand name in the title if needed. Then write `AUDIT_DIR/dashboard-plain.json` (see "Plain-language dashboard file" below). Then `AG render "AUDIT_DIR"` → `.html`, `.xlsx` and `DASHBOARD.html` (it builds `00-at-a-glance.md`, puts it at the top of the report, the first Excel tab and the dashboard, and reruns the check). If `unwritten_parts` > 0 or it reports missing sections, fix them and render again. |
 
 ## S9 Final report
 `AG draft-report` has already written every heading and pasted the data tables (presence, scorecard, screenshots,
@@ -176,6 +176,30 @@ from `research/<slug>/brand-*.jpg` with relative paths); `05b-search-and-seo.md`
 `07b-growth-engines.md` for "What worked for each competitor and why"; `09b-action-plan.md` + `08b` for "What's
 lacking and what to do". Every recommendation:
 reason, execution steps, resources, measurable success criteria.
+
+## Plain-language dashboard file
+`DASHBOARD.html` is read by the business owner, not by marketers. Write `AUDIT_DIR/dashboard-plain.json` so every item says
+**what to do, why, and why not**, in words a shop owner understands. Read `00-at-a-glance.json` (run `AG summary
+"AUDIT_DIR"` first if it is missing), `09b-action-plan.md`, `09-strategy-scores.computed.json`, `04`, `04b`, `05`, `05b`.
+```
+{"one_thing": str,
+ "topics": [{"topic": <exact name from 00-at-a-glance topics>, "insight": str, "do": str, "skip": str|null}],   // all topics
+ "actions": [{"n": 1-15, "title", "do", "why", "who", "when"}],      // same order as 00-at-a-glance actions
+ "not_for_you": [{"what", "why_not", "instead"}],                    // every LOW lever and every "Stop" item
+ "channels": {"instagram"|"meta"|"google-ads"|"search"|"linkedin":
+              {"headline": str, "why": [str], "why_not": [str], "do": [str], "dont": [str]}},
+ "look": {"headline": str, "changes": [{"now", "change_to", "why"}]},
+ "glossary": [{"term", "meaning"}]}
+```
+Rules for every string:
+- One sentence, at most about 30 words, active voice, starting with the action or the fact.
+- Each "why" or "why_not" carries one real number from the audit, with the brand it compares against.
+- No jargon or codes: no H1, GTM, CAPI, CPL, LCP, schema, NAP, lever IDs (L07), "fit 51" or stage-file names. Say "the
+  main heading", "tracking", "cost per enquiry", "load time on a phone", "your Google Maps listing". Use full brand
+  names, not abbreviations ("Tata Tele Business Services", not "TTBS").
+- Exact specs (hex codes, page titles, ad settings) stay out; the dashboard shows them under "Exact details for your team".
+- Never invent a number or a target. If the audit has none, describe the change without one.
+- Stay faithful to the audit's emphasis (for example, if it says speed is not the main problem, do not lead with speed).
 
 ## Final chat reply
 Show the client the one page they act on, built by Python (`AG render` runs `AG summary`, or run it yourself):

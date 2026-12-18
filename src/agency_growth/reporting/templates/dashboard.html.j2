@@ -4,454 +4,569 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{ d.name }} · Growth dashboard</title>
+<script>document.documentElement.className = 'js';</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
 <style>
-:root{--ink:#0b0b10;--muted:#5d606c;--line:#e4e5ea;--band:#f5f6f8;--good:#00a862;--ok:#d98a00;--weak:#d64545;
---good-bg:#e5f6ee;--ok-bg:#fcf1dd;--weak-bg:#fbe8e8;--radius:14px;
+:root{--ink:#0b0b10;--muted:#5d606c;--line:#e7e8ec;--zebra:#f7f8fa;--good:#00a862;--ok:#d98a00;--weak:#d64545;
+--good-bg:#e5f6ee;--ok-bg:#fcf1dd;--weak-bg:#fbe8e8;
 --head:"Space Grotesk",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--body:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 *{box-sizing:border-box}
-html{scroll-behavior:smooth;scroll-padding-top:64px}
-body{margin:0;background:#fff;color:var(--ink);font:16px/1.55 var(--body);-webkit-font-smoothing:antialiased}
-h1,h2,h3,h4{font-family:var(--head);font-weight:600;line-height:1.2;margin:0}
-h2{font-size:28px;margin-bottom:6px}
-h3{font-size:19px}
-h4{font-size:17px}
+body{margin:0;background:#fff;color:var(--ink);font:15px/1.55 var(--body);-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:var(--head);font-weight:600;line-height:1.2;margin:0}
+h2{font-size:26px}
+h3{font-size:18px;margin:0 0 12px}
 p{margin:0}
 a{color:inherit}
-.wrap{max-width:1140px;margin:0 auto;padding:0 24px}
+.wrap{max-width:1160px;margin:0 auto;padding:0 24px}
 .muted{color:var(--muted)}
-.small{font-size:14px}
-.lede{color:var(--muted);max-width:760px;margin-bottom:24px}
-section{padding:56px 0}
-section.alt{background:var(--band)}
-/* nav */
-.nav{position:sticky;top:0;z-index:10;background:rgba(255,255,255,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
-.nav .wrap{display:flex;align-items:center;gap:20px;height:56px}
-.nav .brand{font-family:var(--head);font-weight:600;white-space:nowrap}
-.nav .links{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
-.nav .links::-webkit-scrollbar{display:none}
-.nav a{text-decoration:none;font-size:14px;color:var(--muted);padding:6px 10px;border-radius:999px;white-space:nowrap}
-.nav a:hover,.nav a.on{background:var(--ink);color:#fff}
-/* hero */
-.hero{padding:48px 0 56px}
-.hero-grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:40px;align-items:stretch}
-.eyebrow{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
-.hero h1{font-size:44px;margin-bottom:8px}
-.score{display:flex;align-items:baseline;gap:6px;margin:22px 0 4px}
-.score .big{font-family:var(--head);font-weight:600;font-size:96px;line-height:1;letter-spacing:-.02em}
-.score .of{font-family:var(--head);font-size:28px;color:var(--muted)}
-.chip{display:inline-block;font-size:13px;font-weight:600;padding:3px 10px;border-radius:999px;white-space:nowrap}
-.chip.good{background:var(--good-bg);color:#00784a}.chip.ok{background:var(--ok-bg);color:#8f5a00}.chip.weak{background:var(--weak-bg);color:#a82f2f}
-.chip.none,.chip.plain{background:var(--band);color:var(--muted)}
-.score-label{font-size:18px;margin-top:6px}
-.big.good{color:var(--good)}.big.ok{color:var(--ok)}.big.weak{color:var(--weak)}
-.first{background:var(--ink);color:#fff;border-radius:var(--radius);padding:32px;display:flex;flex-direction:column;justify-content:center}
-.first h2{font-size:15px;letter-spacing:.08em;text-transform:uppercase;color:#7ee0b5;margin-bottom:14px}
-.first p{font-size:21px;line-height:1.5}
-/* topics */
-.legend{display:flex;flex-wrap:wrap;gap:16px;font-size:14px;color:var(--muted);margin-bottom:18px}
-.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
-.legend i.tick{width:3px;height:16px;border-radius:2px;background:var(--ink);vertical-align:-3px}
-.topics{display:grid;gap:10px}
-.topic{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:16px 20px;display:grid;
-  grid-template-columns:230px minmax(0,1fr) 150px;grid-template-areas:"name bar num" "name why why";gap:6px 24px;align-items:center}
-.topic .name{grid-area:name;align-self:start}.topic .bar-wrap{grid-area:bar}.topic .num{grid-area:num}
-.topic .name strong{font-family:var(--head);font-size:17px;font-weight:600;display:block}
-.topic .name span{font-size:13px;color:var(--muted);display:block;line-height:1.35}
-.bar{position:relative;height:14px;background:#eceef2;border-radius:999px;margin:6px 0 8px}
-.best-line{font-size:13px;color:var(--muted)}
-.bar .fill{position:absolute;left:0;top:0;bottom:0;border-radius:999px;min-width:6px}
-.fill.good{background:var(--good)}.fill.ok{background:var(--ok)}.fill.weak{background:var(--weak)}.fill.none{background:#c9ccd4}
-.bar .marker{position:absolute;top:-5px;width:3px;height:24px;background:var(--ink);border-radius:2px;transform:translateX(-50%)}
-.topic .num{text-align:right}
-.topic .num b{font-family:var(--head);font-size:28px;font-weight:600}
-.topic .num small{color:var(--muted);font-size:14px}
-.topic .why{grid-area:why;font-size:14px;color:var(--muted)}
-/* cards */
-.group-head{display:flex;align-items:baseline;gap:10px;margin:28px 0 12px}
-.group-head:first-of-type{margin-top:0}
-.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
-.card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:20px;display:flex;flex-direction:column;gap:10px;break-inside:avoid}
-.card .tags{display:flex;flex-wrap:wrap;gap:6px}
-.card p{font-size:15px}
-.card .foot{margin-top:auto;padding-top:10px;border-top:1px solid var(--line);font-size:13px;color:var(--muted);display:flex;flex-wrap:wrap;gap:4px 14px}
-.card .foot b{color:var(--ink);font-weight:600}
-details summary{cursor:pointer;font-size:14px;font-weight:600;color:#00784a;list-style:none}
+.small{font-size:13px}
+.block{padding:26px 0;border-top:1px solid var(--line)}
+.cols2{display:grid;grid-template-columns:1fr 1fr;gap:40px}
+details summary{cursor:pointer;color:#00784a;font-size:13px;font-weight:600;list-style:none;display:inline}
 details summary::-webkit-details-marker{display:none}
-details[open] summary{margin-bottom:6px}
-details p{font-size:14px;color:var(--muted)}
-.worked dl{margin:0;display:grid;gap:10px}
-.worked dt{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
-.worked dd{margin:2px 0 0;font-size:15px}
-.worked .lesson{background:var(--good-bg);border-radius:10px;padding:10px 12px}
-.card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
-.note-line{margin-top:20px;font-size:15px;color:var(--muted)}
+details[open] summary{display:block;margin-bottom:4px}
+details p{color:var(--muted);font-size:14px}
+/* header */
+.top{padding:22px 0 18px}
+.top .wrap{display:grid;grid-template-columns:auto auto 1fr;gap:12px 36px;align-items:center}
+.top h1{font-size:30px}
+.top .sub{font-size:13px;color:var(--muted)}
+.score{display:flex;align-items:baseline;gap:4px}
+.score b{font-family:var(--head);font-size:52px;line-height:1;font-weight:600}
+.score span{font-family:var(--head);font-size:20px;color:var(--muted)}
+.score-label{font-size:13px;font-weight:600}
+.first{border-left:3px solid var(--good);padding:4px 0 4px 16px}
+.first .k{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.first .lead{font-size:16px;font-weight:500}
+.good{color:var(--good)}.ok{color:var(--ok)}.weak{color:var(--weak)}
+/* tabs */
+.tabs{position:sticky;top:0;z-index:10;background:#fff;border-bottom:1px solid var(--line)}
+.tabs .wrap{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+.tabs .wrap::-webkit-scrollbar{display:none}
+.tabs a{text-decoration:none;white-space:nowrap;padding:14px 12px 12px;font-size:14px;font-weight:500;color:var(--muted);border-bottom:3px solid transparent}
+.tabs a:hover{color:var(--ink)}
+.tabs a.on{color:var(--ink);border-bottom-color:var(--good)}
+html.js .panel{display:none}
+html.js .panel.on{display:block}
+.panel{padding:28px 0 40px}
+.panel-head{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-bottom:8px}
+.lede{color:var(--muted);max-width:780px;margin-bottom:4px}
+/* chips and badges */
+.chip{display:inline-block;font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;white-space:nowrap;background:var(--zebra);color:var(--muted)}
+.chip.good{background:var(--good-bg);color:#00784a}.chip.ok{background:var(--ok-bg);color:#8f5a00}.chip.weak{background:var(--weak-bg);color:#a82f2f}
+.chip.skip{background:#ececef;color:#44464f}
+.badge{font-family:var(--head);font-size:15px;padding:4px 12px}
+/* topic grid */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));border-top:1px solid var(--line);border-left:1px solid var(--line)}
+.tcard{padding:16px 18px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:6px}
+.tcard .name{font-family:var(--head);font-weight:600;font-size:16px}
+.tcard .help{font-size:12px;color:var(--muted);line-height:1.35}
+.tcard .row{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.tcard .row b{font-family:var(--head);font-size:30px;font-weight:600}
+.tcard .row small{color:var(--muted)}
+.bar{position:relative;height:8px;background:#eceef2;border-radius:999px;margin:2px 0}
+.bar .fill{position:absolute;left:0;top:0;bottom:0;border-radius:999px;min-width:4px}
+.fill.good{background:var(--good)}.fill.ok{background:var(--ok)}.fill.weak{background:var(--weak)}.fill.none{background:#c9ccd4}
+.bar .marker{position:absolute;top:-4px;width:3px;height:16px;background:var(--ink);border-radius:2px;transform:translateX(-50%)}
+.tcard .best{font-size:12px;color:var(--muted)}
+.tcard ul{margin:4px 0 0;padding:0;list-style:none;font-size:13px;display:grid;gap:4px}
+.tcard li b{font-weight:600}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--muted);margin-bottom:12px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px}
+.legend i.tick{width:3px;height:14px;background:var(--ink);vertical-align:-2px}
+/* lists */
+ul.items,ol.items{margin:0;padding:0;list-style:none}
+.items li{padding:10px 0;border-top:1px solid var(--line)}
+.items li:first-child{border-top:0;padding-top:0}
+.items .t{font-weight:600}
+.items .x{font-size:14px;color:#30323a}
+.items .m{font-size:12px;color:var(--muted);margin-top:2px}
+ol.items{counter-reset:n}
+ol.items li{counter-increment:n;padding-left:34px;position:relative}
+ol.items li::before{content:counter(n);position:absolute;left:0;top:9px;font-family:var(--head);font-weight:600;font-size:18px;color:var(--good)}
+ol.items li:first-child::before{top:-1px}
+/* tiles */
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.tile{padding:14px 18px 14px 0;border-right:1px solid var(--line);margin-right:18px}
+.tile:last-child{border-right:0}
+.tile b{display:block;font-family:var(--head);font-size:28px;font-weight:600;line-height:1.15;word-break:break-word}
+.tile b.long{font-size:17px;line-height:1.3}
+.tile span{font-size:12px;color:var(--muted)}
+.absent{background:var(--zebra);border-left:3px solid var(--ink);padding:14px 18px;margin:14px 0}
+.absent > strong{font-family:var(--head);font-size:20px;display:block;margin-bottom:4px}
+.verdict-line{margin:10px 0 4px;font-size:14px}
 /* tables */
-.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:var(--radius);background:#fff}
-table{border-collapse:collapse;width:100%;font-size:14px}
-th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
-tr:last-child td{border-bottom:0}
-thead th{font-weight:600;font-size:13px;color:var(--muted);background:#fff}
-.presence th.b,.presence td.m{text-align:center;width:74px;min-width:74px;padding:10px 6px}
-.presence thead th.b{font-size:12px;line-height:1.25;vertical-align:bottom}
-.presence th.row{position:sticky;left:0;background:#fff;font-weight:500;color:var(--ink);font-size:14px;min-width:170px;z-index:1}
-.presence .you{background:#effaf5}
-.presence thead th.you{color:var(--ink);font-weight:600}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{padding:8px 10px;text-align:left;vertical-align:top}
+thead th{font-size:12px;font-weight:600;color:var(--muted);border-bottom:2px solid var(--ink);white-space:nowrap}
+tbody tr:nth-child(even){background:var(--zebra)}
+td.n,th.n{text-align:right}
+th.n,td.nw{white-space:nowrap}
+table.compare td{min-width:96px}
+table.compare td:first-child{min-width:150px}
+tr.you td{background:var(--good-bg) !important;font-weight:600}
+tr.nofit td:first-child{color:var(--muted)}
+.presence th.b,.presence td.m{text-align:center;min-width:70px;padding:8px 4px}
+.presence thead th.b{white-space:normal;font-size:11px;line-height:1.25;vertical-align:bottom}
+.presence th.row{position:sticky;left:0;background:#fff;font-weight:500;min-width:150px;font-size:13px}
+.presence tbody tr:nth-child(even) th.row{background:var(--zebra)}
+.presence td.you{background:var(--good-bg) !important}
 .m .yes{color:var(--good);font-weight:700}.m .no{color:var(--weak);font-weight:700}.m .unknown{color:#a3a6b0}
-.presence tr.gap th.row::after{content:"you are missing";display:block;font-size:11px;color:var(--weak);font-weight:500}
-.num-col{text-align:right;white-space:nowrap}
-tr.muted td{color:var(--muted)}
-/* keep / stop */
-.two{display:grid;grid-template-columns:1fr 1fr;gap:18px}
-.list-card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:22px 24px;border-top:5px solid var(--good)}
-.list-card.stop{border-top-color:var(--weak)}
-.list-card h3{margin-bottom:12px}
-.list-card ul{margin:0;padding:0;list-style:none;display:grid;gap:12px}
-.list-card li b{display:block;font-weight:600}
-.list-card li span{font-size:14px;color:var(--muted)}
-/* plan */
-.phases{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:28px}
-.phase{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:22px}
-.phase .when{font-family:var(--head);font-size:22px;font-weight:600}
-.phase .goal{font-size:14px;color:var(--muted);margin:6px 0 14px}
-.phase ol{margin:0;padding-left:20px;display:grid;gap:8px;font-size:15px}
-.phase ol b{font-weight:600}
-/* evidence */
-.verdict{border-radius:var(--radius);padding:22px 24px;margin-bottom:22px;display:flex;gap:18px;align-items:center;flex-wrap:wrap}
-.verdict.good{background:var(--good-bg)}.verdict.ok{background:var(--ok-bg)}.verdict.weak{background:var(--weak-bg)}
-.verdict strong{font-family:var(--head);font-size:24px;font-weight:600}
-ol.confirm{margin:0;padding-left:22px;display:grid;gap:8px}
+/* phases */
+.phases{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}
+.phases .when{font-family:var(--head);font-size:18px;font-weight:600}
+.phases .goal{font-size:13px;color:var(--muted);margin:4px 0 8px}
+.phases ol{margin:0;padding-left:18px;font-size:14px;display:grid;gap:6px}
 /* look */
-.looks{display:flex;flex-wrap:wrap;gap:28px}
-.look{width:240px;margin:0}
-.look .phone{border:8px solid var(--ink);border-radius:28px;overflow:hidden;height:470px;background:#fff}
-.look img{width:100%;display:block}
-.look.you .phone{border-color:var(--good)}
-.look figcaption{margin-top:12px}
-.look figcaption b{font-family:var(--head);font-size:17px;font-weight:600;display:block;margin-bottom:6px}
-.look .scores{display:flex;flex-wrap:wrap;gap:6px}
-/* footer */
-footer{background:var(--ink);color:#d9dbe2;padding:44px 0 56px;font-size:15px}
-footer h3{color:#fff;margin-bottom:10px}
-footer .cols{display:grid;grid-template-columns:1fr 1fr;gap:32px}
-footer a{color:#7ee0b5}
+.look img{width:180px;max-width:100%;border:6px solid var(--ink);border-radius:22px;display:block;height:390px;object-fit:cover;object-position:top}
+.look td.you img{border-color:var(--good)}
+.sw{display:inline-flex;align-items:center;gap:4px;margin:0 8px 4px 0;font-size:12px;white-space:nowrap}
+.sw i{width:16px;height:16px;border-radius:4px;border:1px solid rgba(0,0,0,.15);display:inline-block}
+.verdict{display:flex;gap:14px;align-items:center;flex-wrap:wrap;padding:14px 18px;border-left:3px solid var(--ok);background:var(--ok-bg);margin-bottom:16px}
+.verdict.good{border-color:var(--good);background:var(--good-bg)}.verdict.weak{border-color:var(--weak);background:var(--weak-bg)}
+.verdict strong{font-family:var(--head);font-size:20px}
+.sources{margin-top:22px}
+.p-insight{font-size:14px;color:#30323a}
+.tcard li b.lab{font-weight:600}
+.inshort{border-top:1px solid var(--line);padding:20px 0 8px;margin-top:14px}
+.inshort .headline{font-family:var(--head);font-size:21px;font-weight:600;line-height:1.3;margin-bottom:16px;max-width:900px}
+.inshort h3{font-size:15px;margin-bottom:6px}
+.inshort ul{margin:0 0 18px;padding-left:18px;display:grid;gap:5px;font-size:14.5px}
+.inshort .why h3{color:#00784a}.inshort .whynot h3{color:#a82f2f}
+.part{font-family:var(--head);font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);
+  border-top:2px solid var(--ink);padding-top:10px;margin-top:22px}
+details.team{border-top:1px solid var(--line);padding:16px 0}
+details.team > summary{font-size:15px}
+details.exact{margin-top:4px}
+.items .lab{font-weight:600}
+footer{border-top:1px solid var(--line);padding:28px 0 48px;font-size:14px;color:var(--muted)}
+footer .cols2 h3{color:var(--ink);font-size:16px}
 footer ul{margin:0;padding-left:18px}
 @media (max-width:860px){
-  .hero-grid,.two,.phases,footer .cols{grid-template-columns:1fr}
-  .hero h1{font-size:34px}
-  .score .big{font-size:76px}
-  .topic{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"name num" "bar bar" "why why"}
-  section{padding:40px 0}
-  .first p{font-size:18px}
+  .top .wrap{grid-template-columns:auto 1fr}
+  .first{grid-column:1 / 3}
+  .first .lead{font-size:14.5px}
+  .top h1{font-size:26px}
+  .score b{font-size:42px}
+  .cols2,.phases{grid-template-columns:1fr;gap:24px}
+  h2{font-size:22px}
+  .tile{padding-right:12px;margin-right:12px}
+  .tile b{font-size:24px}
+  .look img{width:120px;height:260px;border-width:4px;border-radius:14px}
 }
 @media print{
-  .nav{display:none}
-  section{padding:24px 0;break-inside:auto}
+  html.js .panel{display:block !important}
+  .tabs{display:none}
+  .panel{break-before:page;padding-top:0}
+  .panel:first-of-type{break-before:auto}
   *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
-  .card,.phase,.topic,.look,.list-card{break-inside:avoid}
-  h2{break-after:avoid}
-  footer{background:#fff;color:var(--ink)}
-  footer h3{color:var(--ink)}
+  .tcard,.items li,tr{break-inside:avoid}
 }
 </style>
 </head>
 <body>
-<nav class="nav" aria-label="Sections">
-  <div class="wrap">
-    <span class="brand">{{ d.name }}</span>
-    <div class="links">
-      <a href="#top">Overview</a>
-      {% for s in sections %}<a href="#{{ s.id }}">{{ s.label }}</a>{% endfor %}
-    </div>
-  </div>
-</nav>
+{% set ids = tabs|map(attribute='id')|list %}
+{% set absent_title = {'instagram': 'You are not on Instagram', 'meta': 'No working Facebook page and no Meta ads', 'google-ads': 'You run no Google ads', 'search': 'You are hard to find on Google', 'linkedin': 'You are not on LinkedIn'} %}
+{% macro items(list, ordered=false) -%}
+{% if list %}<{{ 'ol' if ordered else 'ul' }} class="items">
+{% for i in list %}<li>
+  {% if i.title %}<div class="t">{% if i.url %}<a href="{{ i.url }}" target="_blank" rel="noopener">{{ i.title }}</a>{% else %}{{ i.title }}{% endif %}</div>{% endif %}
+  {% if i.text or i.short %}<div class="x">{{ i.text or i.short }}{% if i.full %} <details><summary>more</summary><p>{{ i.full }}</p></details>{% endif %}</div>{% endif %}
+  {% if i.meta %}<div class="m">{{ i.meta }}</div>{% endif %}
+</li>{% endfor %}
+</{{ 'ol' if ordered else 'ul' }}>{% else %}<p class="muted small">Nothing in the audit files for this.</p>{% endif %}
+{%- endmacro %}
 
-<section class="hero" id="top">
-  <div class="wrap hero-grid">
+{% macro paction(a) -%}
+<li>
+  <div class="t">{{ a.p.title or a.title }}</div>
+  {% if a.p %}<div class="x"><span class="lab">What:</span> {{ a.p.do }}</div>
+  <div class="x"><span class="lab">Why:</span> {{ a.p.why }}</div>
+  <div class="m">{{ a.p.who or a.owner }}{% if a.p.when %} · {{ a.p.when }}{% elif a.week %} · week {{ a.week }}{% endif %}
+  {%- else %}<div class="x">{{ a.short }}</div>
+  <div class="m">{{ a.owner }}{% if a.week %} · week {{ a.week }}{% endif %}{% endif %}
+  {%- if a.now or a.best_score %} <span class="chip">score now {{ a.now or '–' }} → best {{ a.best_score or '–' }}{% if a.best_name %} ({{ a.best_name }}){% endif %}</span>{% endif %}</div>
+  {% if a.change %}<details class="exact"><summary>Exact details for your team</summary><p>{{ a.change }}</p></details>{% endif %}
+</li>
+{%- endmacro %}
+
+<header class="top">
+  <div class="wrap">
     <div>
-      <div class="eyebrow">Growth dashboard · {{ d.date }}</div>
       <h1>{{ d.name }}</h1>
-      <p class="muted">{% if d.business_type %}Scored as a {{ d.business_type }}{% else %}Scored{% endif %}{% if d.compared %} against {{ d.compared }} similar brands{% endif %}.</p>
-      {% if d.overall is not none %}
-      <div class="score"><span class="big {{ d.overall_band }}">{{ d.overall_txt }}</span><span class="of">/10</span></div>
-      <div class="score-label">Overall score: <strong>{{ d.overall_label }}</strong></div>
-      {% endif %}
-      {% if d.engine %}<p class="small muted" style="margin-top:14px">Today most new customers find you through: <strong>{{ d.engine }}</strong>.</p>{% endif %}
+      <div class="sub">Growth dashboard · {{ d.date }}{% if d.compared %} · compared with {{ d.compared }} similar brands{% endif %}</div>
     </div>
-    {% if d.first_thing %}
+    {% if d.overall is not none %}
+    <div>
+      <div class="score"><b class="{{ d.overall_band }}">{{ d.overall_txt }}</b><span>/10</span></div>
+      <div class="score-label">{{ d.overall_label }}</div>
+    </div>
+    {% endif %}
+    {% if d.plain and d.one_thing %}
     <div class="first">
-      <h2>The one thing to do first</h2>
-      <p>{{ d.first_thing }}</p>
+      <div class="k">The one thing to do first</div>
+      <div class="lead">{{ d.one_thing }}</div>
+    </div>
+    {% elif d.first_short %}
+    <div class="first">
+      <div class="k">The one thing to do first</div>
+      <div class="lead">{{ d.first_short }}{% if d.first_rest %} <details><summary>more</summary><p>{{ d.first_rest }}</p></details>{% endif %}</div>
     </div>
     {% endif %}
   </div>
-</section>
+</header>
 
-{% if d.topics %}
-<section class="alt" id="compare">
+<nav class="tabs" aria-label="Dashboard tabs"><div class="wrap" role="tablist">
+  {% for t in tabs %}<a href="#{{ t.id }}" role="tab" data-tab="{{ t.id }}">{{ t.label }}</a>{% endfor %}
+</div></nav>
+
+<main>
+{# ---------------- Overview ---------------- #}
+<section class="panel" id="tab-overview" data-tab="overview">
   <div class="wrap">
-    <h2>How you compare</h2>
-    <p class="lede">Each bar is your score out of 10 for one topic. The black line shows the best similar brand.</p>
-    <div class="legend">
-      <span><i style="background:var(--weak)"></i>Weak (0–3)</span><span><i style="background:var(--ok)"></i>OK (4–5)</span>
-      <span><i style="background:var(--good)"></i>Good (6–10)</span><span><i class="tick"></i>Best similar brand</span>
-    </div>
-    <div class="topics">
-      {% for t in d.topics %}
-      <div class="topic">
-        <div class="name"><strong>{{ t.topic }}</strong>{% if t.help %}<span>{{ t.help }}</span>{% endif %}</div>
-        <div class="bar-wrap">
-          <div class="bar">
-            <div class="fill {{ t.band }}" style="width:{{ ((t.client or 0) * 10)|round(1) }}%"></div>
-            {% if t.best_score is not none %}
-            <div class="marker" style="left:{{ (t.best_score * 10)|round(1) }}%"></div>
-            {% endif %}
-          </div>
-          {% if t.best %}<div class="best-line">Best similar brand: <strong>{{ t.best }}</strong>, {{ t.best_txt }}/10</div>{% endif %}
+    <div class="panel-head"><h2>Overview</h2></div>
+    <p class="lede">{% if d.business_type %}Scored as a {{ d.business_type }}. {% endif %}{% if d.engine %}Most new customers find you through {{ d.engine }}.{% endif %}</p>
+
+    {% if d.topics %}
+    <div class="block" style="border-top:0">
+      <h3>Scores by topic</h3>
+      <div class="legend"><span><i style="background:var(--weak)"></i>Weak 0–3</span><span><i style="background:var(--ok)"></i>OK 4–5</span><span><i style="background:var(--good)"></i>Good 6–10</span><span><i class="tick"></i>Best similar brand</span></div>
+      <div class="grid">
+        {% for t in d.topics %}
+        <div class="tcard">
+          <div class="name">{{ t.topic }}</div>
+          {% if t.help %}<div class="help">{{ t.help }}</div>{% endif %}
+          <div class="row"><span><b>{{ t.client_txt }}</b><small>/10</small></span><span class="chip {{ t.band }}">{{ t.label }}</span></div>
+          <div class="bar"><div class="fill {{ t.band }}" style="width:{{ ((t.client or 0) * 10)|round(1) }}%"></div>{% if t.best_score is not none %}<div class="marker" style="left:{{ (t.best_score * 10)|round(1) }}%"></div>{% endif %}</div>
+          {% if t.best %}<div class="best">Best similar: {{ t.best }}, {{ t.best_txt }}/10</div>{% endif %}
+          {% if d.plain %}{% if t.p %}
+          {% if t.p.insight %}<div class="p-insight">{{ t.p.insight }}</div>{% endif %}
+          <ul>
+            {% if t.p.do %}<li><b class="good">Do:</b> {{ t.p.do }}</li>{% endif %}
+            {% if t.p.skip %}<li><b class="weak">Skip:</b> {{ t.p.skip }}</li>{% endif %}
+          </ul>{% endif %}
+          {% else %}
+          <ul>
+            {% if t.do %}<li><b class="good">Do:</b> {{ t.do }}</li>{% endif %}
+            {% if t.skip %}<li><b class="weak">Skip:</b> {{ t.skip }}</li>{% endif %}
+          </ul>
+          {% endif %}
         </div>
-        <div class="num"><b>{{ t.client_txt }}</b><small>/10</small><br><span class="chip {{ t.band }}">{{ t.label }}</span></div>
-        {% if t.why %}<div class="why">{% if t.lead %}You lead here. {% endif %}{{ t.why }}</div>{% endif %}
-      </div>
-      {% endfor %}
-    </div>
-  </div>
-</section>
-{% endif %}
-
-{% if d.actions %}
-<section id="actions">
-  <div class="wrap">
-    <h2>What to do first</h2>
-    <p class="lede">The {{ d.action_count }} most useful changes, ranked by how much they help for the effort, grouped by when to start them.</p>
-    {% for g in d.actions %}
-    <div class="group-head"><h3>{{ g.label }}</h3><span class="muted small">{{ g['items']|length }} action{{ 's' if g['items']|length != 1 }}</span></div>
-    <div class="cards">
-      {% for a in g['items'] %}
-      <article class="card">
-        <div class="tags">
-          {% if a.group %}<span class="chip plain">{{ a.group }}</span>{% endif %}
-          {% if a.impact %}<span class="chip {{ 'good' if a.impact == 'Big impact' else 'plain' }}">{{ a.impact }}</span>{% endif %}
-          {% if a.effort %}<span class="chip plain">{{ a.effort }}</span>{% endif %}
-        </div>
-        <h4>{{ a.title }}</h4>
-        <p>{{ a.short }}</p>
-        {% if a.full %}<details><summary>Show more</summary><p>{{ a.full }}</p></details>{% endif %}
-        <div class="foot">
-          {% if a.owner %}<span>Who: <b>{{ a.owner }}</b></span>{% endif %}
-          {% if a.now %}<span>Score now <b>{{ a.now }}/10</b>{% if a.best_name %} → {{ a.best_name }} <b>{{ a.best_score }}/10</b>{% endif %}</span>{% endif %}
-        </div>
-      </article>
-      {% endfor %}
-    </div>
-    {% endfor %}
-  </div>
-</section>
-{% endif %}
-
-{% if d.worked_fit or d.worked_other %}
-<section class="alt" id="worked">
-  <div class="wrap">
-    <h2>What worked for similar brands</h2>
-    <p class="lede">How the competitors that look most like you get their customers, and what you can copy.</p>
-    <div class="cards worked">
-      {% for w in d.worked_fit %}
-      <article class="card">
-        <div class="card-top"><h3>{{ w.brand }}</h3><span class="chip {{ 'good' if w.fit_class == 'yes' else 'ok' }}">Fits you: {{ w.fits }}</span></div>
-        <dl>
-          <div><dt>How it grows</dt><dd>{{ w.how }}</dd></div>
-          {% if w.proof %}<div><dt>Proof</dt><dd>{{ w.proof }}</dd></div>{% endif %}
-          {% if w.why %}<div><dt>Why it worked</dt><dd>{{ w.why }}</dd></div>{% endif %}
-          {% if w.lesson %}<div class="lesson"><dt>Lesson for you</dt><dd>{{ w.lesson }}</dd></div>{% endif %}
-        </dl>
-      </article>
-      {% endfor %}
-    </div>
-    {% if d.worked_other %}
-    <p class="note-line"><strong>Strong brands whose model does not fit you today:</strong>
-      {% for w in d.worked_other %}{{ w.brand }} (grows through {{ w.engine }}; {{ w.reason }}){{ '; ' if not loop.last else '.' }}{% endfor %}</p>
-    {% endif %}
-  </div>
-</section>
-{% endif %}
-
-{% if d.presence %}
-<section id="presence">
-  <div class="wrap">
-    <h2>Where you show up</h2>
-    <p class="lede">The places each brand can be found. Only channels that at least one brand uses are shown. Hover a mark for details.</p>
-    <div class="legend"><span><b style="color:var(--good)">✓</b> present</span><span><b style="color:var(--weak)">✗</b> not present</span><span><b style="color:#a3a6b0">?</b> not checked or unclear</span></div>
-    <div class="scroll">
-      <table class="presence">
-        <thead><tr><th class="row">Channel</th>
-          {% for b in d.presence.brands %}<th class="b{{ ' you' if b.client }}" title="{{ b.name }}">{{ b.name }}{% if b.client %}<br>(you){% endif %}</th>{% endfor %}
-        </tr></thead>
-        <tbody>
-        {% for r in d.presence.rows %}
-          <tr{% if r.client_missing %} class="gap"{% endif %}><th class="row">{{ r.label }}</th>
-            {% for c in r.cells %}<td class="m{{ ' you' if loop.first and d.presence.brands[0].client }}"{% if c.note %} title="{{ c.note }}"{% endif %}><span class="{{ c.mark }}">{{ {'yes': '✓', 'no': '✗'}.get(c.mark, '?') }}</span></td>{% endfor %}
-          </tr>
         {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+
+    {% if d.top5 or d.not_for_you %}
+    <div class="block cols2">
+      <div>
+        <h3>Top 5 things to do</h3>
+        {% if d.plain %}<ol class="items">{% for a in d.top5 %}{{ paction(a) }}{% endfor %}</ol>
+        {% else %}<ol class="items">{% for a in d.top5 %}<li><div class="t">{{ a.title }}</div><div class="x">{{ a.short }}</div>
+          <div class="m">{{ a.owner }}{% if a.week %} · week {{ a.week }}{% endif %}{% if a.now %} · now {{ a.now }}/10{% endif %}</div></li>{% endfor %}</ol>{% endif %}
+        {% if d.action_count > 5 %}<p class="small" style="margin-top:10px"><a href="#plan">See all {{ d.action_count }} actions in the Plan tab</a></p>{% endif %}
+      </div>
+      <div id="not-for-you">
+        <h3>Not for this brand (and why)</h3>
+        {% if d.plain and d.not_for_you_plain %}
+        <ul class="items">{% for n in d.not_for_you_plain %}<li><div class="t">{{ n.what }}</div>
+          {% if n.why_not %}<div class="x"><span class="lab">Why not:</span> {{ n.why_not }}</div>{% endif %}
+          {% if n.instead %}<div class="x"><span class="lab">Instead:</span> {{ n.instead }}</div>{% endif %}</li>{% endfor %}</ul>
+        {% else %}
+        <ul class="items">{% for n in d.not_for_you %}<li><div class="t">{{ n.title }}{% if n.fit and not d.plain %} <span class="chip skip">fit {{ n.fit }}/100</span>{% endif %}</div>
+          <div class="x">{{ n.why }}{% if n.full %} <details><summary>more</summary><p>{{ n.full }}</p></details>{% endif %}</div></li>{% endfor %}</ul>
+        {% endif %}
+      </div>
+    </div>
+    {% endif %}
+
+    {% if d.worked_fit %}
+    <div class="block">
+      <h3>What worked for similar brands</h3>
+      <div class="scroll"><table>
+        <thead><tr><th>Brand</th><th>How it grows</th><th>Proof</th><th>Lesson for you</th><th>Fits you</th></tr></thead>
+        <tbody>{% for w in d.worked_fit %}<tr><td><strong>{{ w.brand }}</strong></td><td>{{ w.how }}</td><td>{{ w.proof }}</td><td>{{ w.lesson }}</td>
+          <td><span class="chip {{ 'good' if w.fit_class == 'yes' else 'ok' }}">{{ w.fits }}</span></td></tr>{% endfor %}</tbody>
+      </table></div>
+      {% if d.worked_other %}<p class="small muted" style="margin-top:10px"><strong>Models that do not fit you:</strong>
+        {% for w in d.worked_other %}{{ w.brand }} ({{ w.engine }}; {{ w.reason }}){{ '; ' if not loop.last else '.' }}{% endfor %}</p>{% endif %}
+    </div>
+    {% endif %}
+
+    {% if d.presence %}
+    <div class="block">
+      <h3>Where you show up</h3>
+      <p class="small muted" style="margin-bottom:10px"><b class="good">✓</b> present · <b class="weak">✗</b> not present · ? not checked or unclear. Hover a mark for details.</p>
+      <div class="scroll"><table class="presence">
+        <thead><tr><th class="row">Channel</th>{% for b in d.presence.brands %}<th class="b{{ ' you' if b.client }}">{{ b.name }}{% if b.client %} (you){% endif %}</th>{% endfor %}</tr></thead>
+        <tbody>{% for r in d.presence.rows %}<tr><th class="row">{{ r.label }}</th>
+          {% for c in r.cells %}<td class="m{{ ' you' if loop.first and d.presence.brands[0].client }}"{% if c.note %} title="{{ c.note }}"{% endif %}><span class="{{ c.mark }}">{{ {'yes': '✓', 'no': '✗'}.get(c.mark, '?') }}</span></td>{% endfor %}
+        </tr>{% endfor %}</tbody>
+      </table></div>
+    </div>
+    {% endif %}
+  </div>
+</section>
+
+{# ---------------- Channel tabs ---------------- #}
+{% for c in d.channels %}
+<section class="panel" id="tab-{{ c.id }}" data-tab="{{ c.id }}">
+  <div class="wrap">
+    <div class="panel-head">
+      <h2>{{ c.title }}</h2>
+      {% if c.verdict %}<span class="chip badge {{ c.verdict.band }}" data-verdict="{{ c.verdict.label }}">{{ c.verdict.label }}</span>
+      {% if d.plain %}<span class="small muted">{{ c.verdict.label }} = {{ c.verdict.means }}</span>
+      {% else %}<span class="small muted">fit {{ c.verdict.fit }}/100 · {{ c.verdict.means }}</span>{% endif %}{% endif %}
+    </div>
+    {% if d.plain and c.plain %}
+    <div class="inshort">
+      {% if c.plain.headline %}<p class="headline">{{ c.plain.headline }}</p>{% endif %}
+      <div class="cols2">
+        <div class="why"><h3>Why</h3>{% if c.plain.why %}<ul>{% for x in c.plain.why %}<li>{{ x }}</li>{% endfor %}</ul>{% else %}<p class="muted small">–</p>{% endif %}</div>
+        <div class="whynot"><h3>Why not / watch out</h3>{% if c.plain.why_not %}<ul>{% for x in c.plain.why_not %}<li>{{ x }}</li>{% endfor %}</ul>{% else %}<p class="muted small">–</p>{% endif %}</div>
+        <div><h3>Do</h3>{% if c.plain.do %}<ul>{% for x in c.plain.do %}<li>{{ x }}</li>{% endfor %}</ul>{% else %}<p class="muted small">–</p>{% endif %}</div>
+        <div><h3>Don't</h3>{% if c.plain.dont %}<ul>{% for x in c.plain.dont %}<li>{{ x }}</li>{% endfor %}</ul>{% else %}<p class="muted small">–</p>{% endif %}</div>
+      </div>
+    </div>
+    <div class="part">The numbers</div>
+    {% endif %}
+    <p class="lede">{{ c.help }}</p>
+    {% if c.verdict and not d.plain %}<div class="verdict-line"><strong>Why:</strong> {{ c.verdict.short }}{% if c.verdict.full %} <details><summary>more</summary><p>{{ c.verdict.full }}</p></details>{% endif %}</div>{% endif %}
+    {% if c.related %}<p class="small muted">Related: {% for r in c.related %}{{ r.name }}: {{ r.verdict }}{% if not d.plain %} (fit {{ r.fit }}/100){% endif %}{{ '; ' if not loop.last }}{% endfor %}</p>{% endif %}
+
+    {% if c.absent %}
+    <div class="absent" data-absent="{{ c.id }}"><strong>{{ absent_title.get(c.id, 'You are not on ' ~ c.title) }}</strong>
+      {% for n in c.notes %}<div class="small">{{ n }}</div>{% endfor %}
+      {% if c.tiles %}<div class="small">Your numbers: {% for t in c.tiles %}{{ t.label }} <b>{{ t.value }}</b>{{ ' · ' if not loop.last }}{% endfor %}</div>{% endif %}
+      {% if c.leader %}<div class="small" style="margin-top:6px">Leader among brands with a model like yours: <b>{{ c.leader.name }}</b> ({{ c.leader.value }} {{ c.leader.label }}).</div>{% endif %}
+    </div>
+    {% elif c.leader %}
+    <p class="small" style="margin-top:8px">Leader among brands with a model like yours: <b>{{ c.leader.name }}</b> ({{ c.leader.value }} {{ c.leader.label }}).</p>
+    {% endif %}
+
+    {% if c.tiles and not c.absent %}
+    <div class="block">
+      <h3>Your numbers</h3>
+      <div class="tiles">{% for t in c.tiles %}<div class="tile" title="{{ t.help }}"><b class="{{ 'long' if t.value|length > 12 }}">{{ t.value }}</b><span>{{ t.label }}: {{ t.help }}</span></div>{% endfor %}</div>
+    </div>
+    {% endif %}
+
+    {% if c.scores %}
+    <div class="block">
+      <h3>Your score vs the best similar brand</h3>
+      <div class="scroll"><table>
+        <thead><tr><th>Topic</th><th class="n">You /10</th><th>Best similar brand</th><th class="n">Their score</th><th>Why you got this score</th></tr></thead>
+        <tbody>{% for s in c.scores %}<tr><td>{{ s.name }}</td><td class="n"><span class="chip {{ s.band }}">{{ s.client }}</span></td><td>{{ s.best }}</td><td class="n">{{ s.best_score }}</td>
+          <td>{{ s.reason }}{% if s.reason_full %} <details><summary>more</summary><p>{{ s.reason_full }}</p></details>{% endif %}</td></tr>{% endfor %}</tbody>
+      </table></div>
+    </div>
+    {% endif %}
+
+    {% if c.table.rows|length > 1 %}
+    <div class="block">
+      <h3>How you compare</h3>
+      <div class="scroll"><table class="compare">
+        <thead><tr><th>Brand</th>{% for col in c.table.cols %}<th class="{{ 'n' if col.num }}" title="{{ col.help }}">{{ col.label }}</th>{% endfor %}</tr></thead>
+        <tbody>{% for r in c.table.rows %}<tr class="{{ 'you' if r.client }}{{ ' nofit' if not r.fits and not r.client }}"><td>{{ r.name }}</td>
+          {% for v in r.cells %}<td class="{{ 'n' if c.table.cols[loop.index0].num }}">{{ v }}</td>{% endfor %}</tr>{% endfor %}</tbody>
+      </table></div>
+      <p class="small muted" style="margin-top:6px">Sorted by {{ c.table.cols[0].label|lower }}. Grey names are bigger brands whose model does not fit you. "–" means not found.</p>
+    </div>
+    {% endif %}
+
+    {% if c.works %}
+    <div class="block">
+      <h3>What works for others</h3>
+      {{ items(c.works) }}
+    </div>
+    {% endif %}
+
+    {% if d.plain and c.plain %}
+    <details class="team"><summary>Detailed to-do list for your team</summary>
+      <div class="cols2" style="margin-top:12px">
+        <div>{{ items(c.todo) }}</div>
+        <div>{% if c.dont %}{{ items(c.dont) }}{% endif %}</div>
+      </div>
+    </details>
+    {% else %}
+    <div class="block cols2">
+      <div><h3>{{ 'What to do instead' if c.verdict and c.verdict.label == 'Skip' else 'What to do' }}</h3>{{ items(c.todo) }}</div>
+      <div><h3>Not for you / don't</h3>{% if c.dont %}{{ items(c.dont) }}{% else %}<p class="muted small">The audit lists nothing to avoid here.</p>{% endif %}</div>
+    </div>
+    {% endif %}
+
+    <details class="sources small"><summary>Sources</summary><p>{{ c.sources|join(' · ') }}</p></details>
+  </div>
+</section>
+{% endfor %}
+
+{# ---------------- Look & feel ---------------- #}
+{% if d.look %}
+<section class="panel" id="tab-look" data-tab="look">
+  <div class="wrap">
+    <div class="panel-head"><h2>Look &amp; feel</h2></div>
+    {% if d.look.plain %}
+    {% if d.look.plain.headline %}<div class="inshort" style="border-top:0;padding-top:0"><p class="headline">{{ d.look.plain.headline }}</p></div>{% endif %}
+    {% if d.look.plain.changes %}
+    <div class="block" style="border-top:0;padding-top:0">
+      <h3>What to change</h3>
+      <div class="scroll"><table class="plain-changes">
+        <thead><tr><th>Now</th><th>Change to</th><th>Why</th></tr></thead>
+        <tbody>{% for w in d.look.plain.changes %}<tr><td>{{ w.now }}</td><td><strong>{{ w.change_to }}</strong></td><td>{{ w.why }}</td></tr>{% endfor %}</tbody>
+      </table></div>
+    </div>
+    {% endif %}
+    <div class="part">The numbers</div>
+    {% endif %}
+    {% if d.look.cols %}
+    <p class="lede">Your website next to the two best-looking similar brands. LCP means how many seconds the main part of the page takes to show on a phone.</p>
+    <div class="block scroll look">
+      <table>
+        <thead><tr><th></th>{% for c in d.look.cols %}<th>{{ c.name }}{% if c.client %} (you){% endif %}</th>{% endfor %}</tr></thead>
+        <tbody>
+          <tr><td>First screen on a phone</td>{% for c in d.look.cols %}<td class="{{ 'you' if c.client }}">{% if c.img %}<img src="{{ c.img }}" alt="{{ c.name }} website on a phone" loading="lazy">{% else %}–{% endif %}</td>{% endfor %}</tr>
+          <tr><td>Scores</td>{% for c in d.look.cols %}<td><span class="chip {{ c.brand_band }}">Brand look {{ c.brand }}/10</span> <span class="chip {{ c.web_band }}">Website {{ c.web }}/10</span></td>{% endfor %}</tr>
+          <tr><td>Colours</td>{% for c in d.look.cols %}<td>{% for p in c.palette %}<span class="sw"><i style="background:{{ p.hex }}"></i>{{ p.hex }}{% if p.share %} · {{ p.share }}{% endif %}</span>{% else %}–{% endfor %}</td>{% endfor %}</tr>
+          {% for f in d.look.facts %}<tr><td>{{ f.label }}</td>{% for v in f['values'] %}<td>{{ v }}</td>{% endfor %}</tr>{% endfor %}
+          <tr><td>Logo</td>{% for c in d.look.cols %}<td>{% if c.logo %}<a href="{{ c.logo }}" target="_blank" rel="noopener">logo file</a>{% else %}–{% endif %}</td>{% endfor %}</tr>
         </tbody>
       </table>
     </div>
-  </div>
-</section>
-{% endif %}
-
-{% if d.keep or d.stop %}
-<section class="alt" id="keep-stop">
-  <div class="wrap">
-    <h2>Keep doing, and stop or skip</h2>
-    <p class="lede">Not everything needs to change. Keep what already works, and do not spend time or money on these.</p>
-    <div class="two">
-      {% if d.keep %}
-      <div class="list-card"><h3>Keep doing</h3><ul>
-        {% for k in d.keep %}<li><b>{{ k.title }}</b>{% if k.text %}<span>{{ k.text }}</span>{% endif %}</li>{% endfor %}
-      </ul></div>
-      {% endif %}
-      {% if d.stop %}
-      <div class="list-card stop"><h3>Stop or skip</h3><ul>
-        {% for k in d.stop %}<li><b>{{ k.title }}</b>{% if k.text %}<span>{{ k.text }}</span>{% endif %}</li>{% endfor %}
-      </ul></div>
-      {% endif %}
+    {% endif %}
+    {% if d.look.changes and d.look.plain %}
+    <details class="team"><summary>Detailed change list for your team</summary>
+      <div class="scroll"><table>
+        <thead><tr><th>What</th><th>Today</th><th class="n">Score now</th><th>Change to</th></tr></thead>
+        <tbody>{% for w in d.look.changes %}<tr><td><strong>{{ w.title }}</strong></td><td>{{ w.today }}</td><td class="n">{{ w.score }}</td>
+          <td>{{ w.full or w.change }}</td></tr>{% endfor %}</tbody>
+      </table></div>
+    </details>
+    {% elif d.look.changes %}
+    <div class="block">
+      <h3>Change this → to this</h3>
+      <div class="scroll"><table>
+        <thead><tr><th>What</th><th>Today</th><th class="n">Score now</th><th>Change to</th></tr></thead>
+        <tbody>{% for w in d.look.changes %}<tr><td><strong>{{ w.title }}</strong></td><td>{{ w.today }}</td><td class="n">{{ w.score }}</td>
+          <td>{{ w.change }}{% if w.full %} <details><summary>more</summary><p>{{ w.full }}</p></details>{% endif %}{% if w.best and w.best not in ('–', '-') %}<div class="small muted">The best do: {{ w.best }}</div>{% endif %}</td></tr>{% endfor %}</tbody>
+      </table></div>
     </div>
+    {% endif %}
+    {% if d.look.best_do or d.look.targets %}
+    <div class="block cols2">
+      <div><h3>What the best sites do</h3>{{ items(d.look.best_do) }}</div>
+      <div><h3>Targets for your site</h3>{{ items(d.look.targets, true) }}</div>
+    </div>
+    {% endif %}
   </div>
 </section>
 {% endif %}
 
-{% if d.phases or d.kpis %}
-<section id="plan">
+{# ---------------- Plan ---------------- #}
+{% if 'plan' in ids %}
+<section class="panel" id="tab-plan" data-tab="plan">
   <div class="wrap">
-    <h2>Your 90-day plan</h2>
-    <p class="lede">Three steps of about a month each. Each step builds on the one before.</p>
+    <div class="panel-head"><h2>Plan</h2></div>
+    {% if d.all_actions %}
+    <div class="block" style="border-top:0">
+      <h3>All {{ d.action_count }} actions, most useful first</h3>
+      {% if d.plain %}<ol class="items">{% for a in d.all_actions %}{{ paction(a) }}{% endfor %}</ol>
+      {% else %}<div class="scroll"><table>
+        <thead><tr><th class="n">#</th><th>Do this</th><th>Who</th><th>When</th><th class="n">Now → best</th></tr></thead>
+        <tbody>{% for a in d.all_actions %}<tr><td class="n">{{ loop.index }}</td>
+          <td><strong>{{ a.title }}</strong> <span class="chip">{{ a.group }}</span><div class="small">{{ a.short }}{% if a.full %} <details><summary>more</summary><p>{{ a.full }}</p></details>{% endif %}</div></td>
+          <td>{{ a.owner }}</td><td class="nw">{% if a.week %}week {{ a.week }}{% endif %}</td>
+          <td class="n nw">{{ a.now or '–' }} → {{ a.best_name }} {{ a.best_score }}</td></tr>{% endfor %}</tbody>
+      </table></div>{% endif %}
+    </div>
+    {% endif %}
     {% if d.phases %}
-    <div class="phases">
-      {% for p in d.phases[:3] %}
-      <div class="phase">
-        <div class="when">{{ p.label }}</div>
-        {% if p.goal %}<p class="goal">{{ p.goal }}</p>{% endif %}
-        {% if p.actions %}<ol>{% for a in p.actions %}<li>{% if a.lever %}<b>{{ a.lever }}:</b> {% endif %}{{ a.text }}</li>{% endfor %}</ol>{% endif %}
-      </div>
-      {% endfor %}
+    <div class="block">
+      <h3>90-day plan</h3>
+      <div class="phases">{% for p in d.phases[:3] %}<div><div class="when">{{ p.label }}</div>{% if p.goal %}<p class="goal">{{ p.goal }}</p>{% endif %}
+        {% if p.actions %}<ol>{% for a in p.actions %}<li>{% if a.lever %}<b>{{ a.lever }}:</b> {% endif %}{{ a.text }}</li>{% endfor %}</ol>{% endif %}</div>{% endfor %}</div>
     </div>
     {% endif %}
     {% if d.kpis %}
-    <h3 style="margin-bottom:12px">Targets to track</h3>
-    <div class="scroll">
-      <table>
-        <thead><tr><th>What we measure</th><th>Today</th><th>By day 90</th></tr></thead>
-        <tbody>{% for k in d.kpis %}<tr><td title="{{ k.full }}">{{ k.kpi }}</td><td>{{ k.today }}</td><td><strong>{{ k.day90 }}</strong></td></tr>{% endfor %}</tbody>
-      </table>
-    </div>
-    <p class="small muted" style="margin-top:10px">Targets are estimates. Re-check them once the first week's real numbers are in.</p>
-    {% endif %}
-  </div>
-</section>
-{% endif %}
-
-{% if d.budget %}
-<section class="alt" id="budget">
-  <div class="wrap">
-    <h2>Budget <span class="chip ok" style="vertical-align:middle">estimate</span></h2>
-    <p class="lede">How a monthly budget would be split across the ideas that fit you best.{% if d.budget.given %} Your stated budget: {{ d.budget.given }} a month.{% else %} No budget was given, so here are example levels.{% endif %} ₹1L = ₹1,00,000; ₹1k = ₹1,000.</p>
-    {% if d.budget.rows %}
-    <div class="scroll">
-      <table>
-        <thead><tr><th>What the money is for</th>{% for h in d.budget.heads %}<th class="num-col">{{ h }}</th>{% endfor %}</tr></thead>
-        <tbody>{% for r in d.budget.rows %}<tr{% if r.muted %} class="muted"{% endif %}><td>{{ r.name }}</td>{% for a in r.amounts %}<td class="num-col">{{ a }}</td>{% endfor %}</tr>{% endfor %}</tbody>
-      </table>
+    <div class="block">
+      <h3>Targets to track (estimates)</h3>
+      <div class="scroll"><table>
+        <thead><tr><th>What we measure</th><th class="n">Today</th><th class="n">By day 90</th></tr></thead>
+        <tbody>{% for k in d.kpis %}<tr><td title="{{ k.full }}">{{ k.kpi }}</td><td class="n">{{ k.today }}</td><td class="n"><strong>{{ k.day90 }}</strong></td></tr>{% endfor %}</tbody>
+      </table></div>
     </div>
     {% endif %}
-    {% if d.budget.plan_total %}<p class="small" style="margin-top:12px"><strong>The 90-day plan's own estimate (including one-off costs):</strong> {{ d.budget.plan_total }}.</p>{% endif %}
-  </div>
-</section>
-{% endif %}
-
-{% if d.evidence %}
-<section id="confirm">
-  <div class="wrap">
-    <h2>Before you act: confirm these</h2>
-    <p class="lede">Some facts can only come from you. They stay blank ("__") on the website, ads and posts until they are confirmed.</p>
-    {% if d.evidence.verdict %}
-    <div class="verdict {{ d.evidence.band }}"><strong>{{ d.evidence.verdict }}</strong><span>{{ d.evidence.plain }}</span></div>
+    {% if d.budget %}
+    <div class="block">
+      <h3>Budget <span class="chip ok">estimate</span></h3>
+      <p class="small muted" style="margin-bottom:10px">{% if d.budget.given %}Your stated budget: {{ d.budget.given }} a month. {% else %}No budget was given, so these are example levels. {% endif %}₹1L = ₹1,00,000; ₹1k = ₹1,000.</p>
+      {% if d.budget.rows %}<div class="scroll"><table>
+        <thead><tr><th>What the money is for</th>{% for h in d.budget.heads %}<th class="n">{{ h }}</th>{% endfor %}</tr></thead>
+        <tbody>{% for r in d.budget.rows %}<tr><td>{{ r.name }}</td>{% for a in r.amounts %}<td class="n">{{ a }}</td>{% endfor %}</tr>{% endfor %}</tbody>
+      </table></div>{% endif %}
+      {% if d.budget.plan_total %}<p class="small" style="margin-top:8px"><strong>The 90-day plan's own estimate (with one-off costs):</strong> {{ d.budget.plan_total }}.</p>{% endif %}
+    </div>
     {% endif %}
-    <div class="two">
-      {% if d.evidence.confirm %}
-      <div class="list-card" style="border-top-color:var(--ok)"><h3>Confirm with the client</h3>
-        <ol class="confirm">{% for c in d.evidence.confirm %}<li>{% if c.title %}<b>{{ c.title }}:</b> {% endif %}<span class="muted">{{ c.text }}</span></li>{% endfor %}</ol>
+    {% if d.keep %}
+    <div class="block"><h3>Keep doing</h3>{{ items(d.keep) }}</div>
+    {% endif %}
+    {% if d.evidence %}
+    <div class="block">
+      <h3>Before you act: confirm these</h3>
+      {% if d.evidence.verdict %}<div class="verdict {{ d.evidence.band }}"><strong>{{ d.evidence.verdict }}</strong><span>{{ d.evidence.plain }}</span></div>{% endif %}
+      <div class="cols2">
+        <div>{% if d.evidence.confirm %}<p class="small muted" style="margin-bottom:8px">Only you can confirm these. They stay blank ("__") on the site and in ads until then.</p>
+          <ol class="items">{% for c in d.evidence.confirm %}<li>{% if c.title %}<div class="t">{{ c.title }}</div>{% endif %}<div class="x">{{ c.text }}</div></li>{% endfor %}</ol>{% endif %}</div>
+        <div>{% if d.evidence.weakest %}<p class="small muted" style="margin-bottom:8px">Biggest open questions</p>
+          <ul class="items">{% for w in d.evidence.weakest %}<li><div class="t">{{ w.title }}</div>{% if w.check %}<div class="m">How to check: {{ w.check }}</div>{% endif %}</li>{% endfor %}</ul>{% endif %}</div>
       </div>
-      {% endif %}
-      {% if d.evidence.weakest %}
-      <div class="list-card" style="border-top-color:var(--ok)"><h3>Biggest open questions</h3>
-        <ul>{% for w in d.evidence.weakest %}<li><b>{{ w.title }}</b>{% if w.check %}<span>How to check: {{ w.check }}</span>{% endif %}</li>{% endfor %}</ul>
-      </div>
-      {% endif %}
     </div>
+    {% endif %}
   </div>
 </section>
 {% endif %}
-
-{% if d.looks %}
-<section class="alt" id="look">
-  <div class="wrap">
-    <h2>Look and feel</h2>
-    <p class="lede">Your website's first screen on a phone, next to the best-looking similar brands.</p>
-    <div class="looks">
-      {% for l in d.looks %}
-      <figure class="look{{ ' you' if l.client }}">
-        <div class="phone"><img src="{{ l.img }}" alt="{{ l.name }} website on a phone" loading="lazy"></div>
-        <figcaption><b>{{ l.name }}{% if l.client %} (you){% endif %}</b>
-          <div class="scores"><span class="chip {{ l.brand_band }}">Brand look {{ l.brand }}/10</span><span class="chip {{ l.web_band }}">Website {{ l.web }}/10</span></div>
-        </figcaption>
-      </figure>
-      {% endfor %}
-    </div>
-  </div>
-</section>
-{% endif %}
+</main>
 
 <footer>
-  <div class="wrap cols">
+  <div class="wrap cols2">
     <div>
       <h3>How to read the scores</h3>
-      <p>Every score is from 0 to 10. 10 means as good as the best brand in this comparison, not perfect.
-        0–3: needs a lot of work. 4–5: below similar brands. 6–7: good. 8–10: leading.</p>
-      {% if d.glossary %}
-      <h3 style="margin-top:24px">Words used on this page</h3>
-      <ul class="small">{% for g in d.glossary %}<li><strong>{{ g.term }}</strong>: {{ g.means }}</li>{% endfor %}</ul>
-      {% endif %}
-      <p class="small" style="margin-top:12px">Numbers marked "estimate" are planning guesses, not quotes. Audit {{ d.audit_id }} · dashboard made {{ generated }}.</p>
+      <p>Every score is 0 to 10. 10 means as good as the best brand in this comparison, not perfect. 0–3: needs a lot of work. 4–5: below similar brands. 6–7: good. 8–10: leading.
+        Focus = worth real time and money now. Test = try it small. Skip = not worth your money for now.{% if not d.plain %} "Fit" is the audit's 0–100 rating of how well an idea suits you.{% endif %}</p>
+      {% if d.glossary %}<details style="margin-top:10px"><summary>Words used on this page</summary>
+        <ul class="small">{% for g in d.glossary %}<li><strong>{{ g.term }}</strong>: {{ g.means }}</li>{% endfor %}</ul></details>{% endif %}
     </div>
     <div>
       <h3>The full report</h3>
-      {% if d.links %}
-      <ul>{% for l in d.links %}<li><a href="{{ l.href }}">{{ l.label }}</a></li>{% endfor %}</ul>
-      <p class="small" style="margin-top:12px">These files sit in the same folder as this page.</p>
-      {% else %}
-      <p>The full report files are in the same folder as this page.</p>
-      {% endif %}
+      {% if d.links %}<ul>{% for l in d.links %}<li><a href="{{ l.href }}">{{ l.label }}</a></li>{% endfor %}</ul>
+      <p class="small" style="margin-top:8px">These files sit in the same folder as this page.</p>{% else %}<p>The full report files are in the same folder as this page.</p>{% endif %}
+      <p class="small" style="margin-top:8px">Audit {{ d.audit_id }} · dashboard made {{ generated }}. Numbers marked "estimate" are planning guesses, not quotes.</p>
     </div>
   </div>
 </footer>
 
 <script>
 (function () {
-  var links = document.querySelectorAll('.nav .links a');
-  var byId = {};
-  links.forEach(function (a) { byId[a.getAttribute('href').slice(1)] = a; });
-  if ('IntersectionObserver' in window) {
-    var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (e) {
-        if (e.isIntersecting && byId[e.target.id]) {
-          links.forEach(function (a) { a.classList.remove('on'); });
-          byId[e.target.id].classList.add('on');
-        }
-      });
-    }, { rootMargin: '-40% 0px -55% 0px' });
-    document.querySelectorAll('section[id]').forEach(function (s) { io.observe(s); });
+  var tabs = [].slice.call(document.querySelectorAll('.tabs a'));
+  var panels = [].slice.call(document.querySelectorAll('.panel'));
+  var bar = document.querySelector('.tabs');
+  function show() {
+    var id = location.hash.slice(1);
+    if (!document.getElementById('tab-' + id)) { id = 'overview'; }
+    panels.forEach(function (p) { p.classList.toggle('on', p.id === 'tab-' + id); });
+    tabs.forEach(function (a) {
+      var on = a.getAttribute('data-tab') === id;
+      a.classList.toggle('on', on);
+      a.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    var cur = document.querySelector('.tabs a.on');
+    if (cur) { cur.parentNode.scrollLeft = cur.offsetLeft - 24; }
+    if (bar && window.scrollY > bar.offsetTop) { window.scrollTo(0, bar.offsetTop); }
   }
+  window.addEventListener('hashchange', show);
+  show();
   window.addEventListener('beforeprint', function () {
     document.querySelectorAll('details').forEach(function (x) { x.open = true; });
   });

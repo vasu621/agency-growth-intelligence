@@ -1,6 +1,6 @@
 {
   "name": "agency-growth",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "description": "/brand-growth-audit <url>: evidence-based brand growth audit for consumer and B2B brands. Checks the brand's website, look and feel, SEO, Google, reviews, social, ads and directories against 10-20 similar brands, explains what worked for each and why, and scores everything 0-10. Opens with an 'At a glance' page (overall score, scores by topic, top 15 actions, what worked for similar brands), then the full report, master change list and 90-day plan (HTML, Excel, Markdown).",
   "author": {
     "name": "Agency Growth Intelligence"

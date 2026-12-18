@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.5.1 (2026-12-18)
+- Dashboard redesigned as tabs: Overview, Instagram, Facebook & Meta ads, Google Ads, Google search, LinkedIn,
+  Look & feel and Plan. Each channel tab has a Focus / Test / Skip verdict, the brand's own numbers, a competitor
+  table, best posts and ads, what to do and what not to do.
+- Plain-language layer: the orchestrator writes `dashboard-plain.json` (what / why / why not, one number per reason,
+  no jargon). The dashboard shows it first and keeps exact specs under "Exact details for your team". Without the
+  file the dashboard falls back to the tabbed layout built from the audit files.
+- Look & feel tab: side-by-side fonts, colour swatches, load time, page size and screenshots, plus a
+  "Now / Change to / Why" table.
+
 ## 0.5.0 (2026-12-18)
 - Faster: about 45–55 min for a full audit (was ~90). 8 comparable brands by default (was 12), 3 deep dives.
 - `--quick`: 5 brands, 2 deep dives, half depth per brand, about 25–35 min.

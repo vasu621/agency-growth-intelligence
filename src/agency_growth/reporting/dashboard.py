@@ -124,7 +124,7 @@ def _clean(t: str | None) -> str:
     t = t or ""
     t = re.sub(r"\s*\((Verified|Reported|Inferred|Not found)[^)]*\)", "", t)
     t = re.sub(r"\s*\[\d{2}b?\b[^\]]*\]", "", t)
-    t = re.sub(r"\s*\(\d{2}b?(?:\s*[§#,:][^)]*)?\)", "", t)
+    t = re.sub(r"\s*\((?:0[1-9]|1[0-2])b?(?:\s*[§#,:][^)]*)?\)", "", t)
     t = re.sub(r"\b(?:0[1-9]|1[0-2])b?\s+(?=(?:marks|allows|suggests|gives|recommends|sized|says)\b)", "the audit ", t)
     t = re.sub(r"\b(the\s+)?\d{2}b?\s+§\s?[\d.]+\s*", r"\1", t)
     t = re.sub(r"(^|[.!?]\s+)the audit", r"\1The audit", t)
@@ -279,14 +279,14 @@ def _bucket(week: str) -> int:
 def _actions(raw: list[dict]) -> list[dict]:
     groups = [{"label": "This week", "items": []}, {"label": "Weeks 2–4", "items": []},
               {"label": "Week 5 onwards", "items": []}]
-    for a in raw:
+    for n, a in enumerate(raw, 1):
         change = _clean(a.get("change"))
         best = (a.get("best") or "").strip()
         m = re.match(r"(.+?)\s*\((\d+(?:\.\d+)?)\)\s*$", best)
         best_name, best_score = (m.group(1), m.group(2)) if m else (best, "")
         groups[_bucket(a.get("week", ""))]["items"].append({
-            "title": _clean(a.get("element")) or a.get("area", ""), "area": a.get("area", ""),
-            "short": _short(change, 170), "full": change if len(change) > 170 else "",
+            "n": n, "title": _clean(a.get("element")) or a.get("area", ""), "area": a.get("area", ""), "change": change,
+            "short": _short(change, 140), "full": change if len(change) > 140 else "",
             "owner": a.get("owner", ""), "now": (a.get("now") or "").strip(), "best_name": best_name,
             "best_score": best_score, "group": GROUP_PLAIN.get((a.get("group") or "").strip().lower(), a.get("group", "")),
             "effort": EFFORT_PLAIN.get((a.get("effort") or "").strip().upper(), ""),
@@ -357,12 +357,13 @@ def _keep_stop(plan_md: str, master: list[dict]) -> tuple[list[dict], list[dict]
         for title, rest in _bullets(_section(plan_md, heading)):
             if "`" in title:      # technical cross-reference bullets, already covered elsewhere
                 continue
-            t = _clean(title)
-            t = re.sub(r"^L\d+\s+", "", t)
+            lever = re.match(r"\s*(L\d{2})\b", title)
+            t = _clean(re.sub(r"^\s*L\d+\s+", "", title))
             t = re.sub(r":?\s*fit\s+\d+.*$", "", t, flags=re.I).rstrip(".: ")
-            body = _short(_clean(rest), 170)
-            if t or body:
-                out.append({"title": t or body, "text": body if t else ""})
+            full = _clean(rest)
+            if t or full:
+                out.append({"title": t or _short(full, 140), "text": _short(full, 140) if t else "",
+                            "full": full if t and len(full) > 140 else "", "lever": lever.group(1) if lever else ""})
         return out
 
     keep, stop = items(r"keep\b"), items(r"stop\b")
@@ -372,7 +373,8 @@ def _keep_stop(plan_md: str, master: list[dict]) -> tuple[list[dict], list[dict]
                 continue
             for a in master:
                 if (a.get("group") or "").strip().lower() == want:
-                    lst.append({"title": _clean(a.get("element")), "text": _short(_clean(a.get("change")), 170)})
+                    lst.append({"title": _clean(a.get("element")), "text": _short(_clean(a.get("change")), 140),
+                                "full": "", "lever": ""})
     return keep[:8], stop[:8]
 
 
@@ -457,7 +459,7 @@ def _evidence(check_md: str, road_md: str) -> dict:
         if rest and len(head) < 60:
             confirm.append({"title": head, "text": _short(rest.strip(), 150)})
         else:
-            confirm.append({"title": "", "text": _short(item, 170)})
+            confirm.append({"title": "", "text": _short(item, 140)})
     weakest = []
     for item in _numbered(_section(check_md, r"weakest assumptions"))[:3]:
         m = re.match(r"\*\*(.+?)\*\*\s*(.*)", item)
@@ -470,27 +472,6 @@ def _evidence(check_md: str, road_md: str) -> dict:
             "confirm": confirm[:10], "weakest": weakest}
 
 
-def _looks(audit: Path, scorecard: dict, brands: list[dict]) -> list[dict]:
-    rows = {r.get("id"): r for r in scorecard.get("rows") or []}
-
-    def score(slug: str, row: str) -> float | None:
-        return _num(((rows.get(row) or {}).get("cells") or {}).get(slug, {}).get("score"))
-
-    names = {b["slug"]: b["name"] for b in brands}
-    exclude = set(scorecard.get("benchmark_excludes") or [])
-    pool = [s for s in names if s != "_client" and s not in exclude and (audit / "research" / s / "brand-mobile.jpg").is_file()]
-    pool.sort(key=lambda s: (-(score(s, "brand_identity") or -1), -(score(s, "website_experience") or -1)))
-    out = []
-    for s in ["_client"] + pool[:2]:
-        img = _image(audit / "research" / s / "brand-mobile.jpg")
-        if not img:
-            continue
-        b, w = score(s, "brand_identity"), score(s, "website_experience")
-        out.append({"name": names.get(s, s), "client": s == "_client", "img": img, "src": f"research/{s}/brand-mobile.jpg",
-                    "brand": _fmt(b), "brand_band": _band(b), "web": _fmt(w), "web_band": _band(w)})
-    return out if any(x["client"] for x in out) or len(out) > 1 else []
-
-
 def _date(audit: Path, meta: dict) -> str:
     for raw in (meta.get("created_at"), (meta.get("audit_id") or audit.name)[:10]):
         try:
@@ -500,7 +481,588 @@ def _date(audit: Path, meta: dict) -> str:
     return datetime.now().strftime("%d %B %Y").lstrip("0")
 
 
+# ---------- levers, "not for this brand", topic cards ----------
+
+VERDICT = {"HIGH": ("Focus", "good", "worth real time and money now"),
+           "MEDIUM": ("Test", "ok", "try it small and keep it only if the numbers work"),
+           "LOW": ("Skip", "skip", "not worth your money for now")}
+# topic -> (master-list areas, levers) used for the "Do" and "Skip" lines on each score card
+TOPIC_LINK = {
+    "Brand & look": ({"brand"}, ["L17", "L04", "L05"]), "Website": ({"website"}, ["L16"]),
+    "Offer & proof": ({"offer", "proof"}, ["L15"]), "SEO & Google search": ({"seo", "google"}, ["L10"]),
+    "Reviews & reputation": ({"reputation"}, ["L03"]),
+    "Social media": ({"linkedin", "social", "youtube", "content"}, ["L06", "L07"]),
+    "Paid ads": ({"paid", "tracking"}, ["L08", "L09"]), "Creators & UGC": ({"creators"}, ["L01", "L02"]),
+    "Marketplaces & directories": ({"directories"}, ["L11"]),
+    "Retention & partnerships": ({"retention", "partners", "community"}, ["L12", "L13", "L14"]),
+}
+
+
+def _levers(audit: Path) -> dict[str, dict]:
+    raw = {s.get("id"): s for s in _json(audit / "09-strategy-scores.json").get("strategies") or [] if isinstance(s, dict)}
+    out = {}
+    for lv in _json(audit / "09-strategy-scores.computed.json").get("levers") or []:
+        lid = lv.get("id")
+        src = raw.get(lid) or {}
+        reason = _clean(lv.get("reason") or src.get("reason"))
+        first = _clean(((lv.get("first_actions") or src.get("first_actions") or [""])[0]))
+        out[lid] = {"id": lid, "name": LEVER_PLAIN.get(lid, lv.get("name") or lid), "fit": _num(lv.get("fit")),
+                    "priority": (lv.get("priority") or "").upper(), "reason": reason, "first": first}
+    return out
+
+
+def _verdict(lever: dict | None) -> dict:
+    if not lever or lever["priority"] not in VERDICT:
+        return {}
+    label, band, means = VERDICT[lever["priority"]]
+    return {"label": label, "band": band, "means": means, "lever": lever["name"], "fit": _fmt(lever["fit"]),
+            "short": _short(lever["reason"], 140), "full": lever["reason"] if len(lever["reason"]) > 140 else ""}
+
+
+def _not_for_you(levers: dict, stop: list[dict]) -> list[dict]:
+    by_lever = {s["lever"]: s for s in stop if s.get("lever")}
+    out = []
+    for lv in levers.values():
+        if lv["priority"] != "LOW":
+            continue
+        s = by_lever.get(lv["id"])
+        why = s["text"] if s else _short(lv["reason"], 140)
+        full = (s.get("full") if s else (lv["reason"] if len(lv["reason"]) > 140 else "")) or ""
+        out.append({"title": lv["name"], "fit": _fmt(lv["fit"]), "why": why, "full": full})
+    out += [{"title": s["title"], "fit": "", "why": s["text"], "full": s.get("full", "")}
+            for s in stop if not s.get("lever") or s["lever"] not in levers]
+    return out
+
+
+def _topic_cards(topics: list[dict], master: list[dict], levers: dict) -> list[dict]:
+    for t in topics:
+        areas, ids = TOPIC_LINK.get(t["topic"], (set(), []))
+        do = next((a for a in master if a["area"].lower() in areas and a["group"].lower() not in ("stop", "keep")), None)
+        t["do"] = f"{_clean(do['element'])}: {_short(_clean(do['change']), 110)}" if do else ""
+        low = next((levers[i] for i in ids if i in levers and levers[i]["priority"] == "LOW"), None)
+        stop = next((a for a in master if a["area"].lower() in areas and a["group"].lower() == "stop"), None)
+        if low:
+            t["skip"] = _short(low["first"], 110) if re.match(r"(do not|don't|stop|skip)", low["first"], re.I) else low["name"]
+        else:
+            t["skip"] = f"{_clean(stop['element'])}: {_short(_clean(stop['change']), 100)}" if stop else ""
+    return topics
+
+
+# ---------- channel tabs ----------
+
+MISSING = {"", "–", "-", "—", "not read", "n/a", "none linked", "not counted"}
+GENERIC = {"the", "and", "data", "systems", "services", "digital", "technologies", "technology", "computers", "business",
+           "india", "tele", "tata", "network", "solutions", "limited", "ltd", "pvt", "bangalore", "bengaluru", "deep", "dive",
+           "client", "group", "you"}
+
+
+def _dig(d, *keys):
+    for k in keys:
+        if not isinstance(d, dict):
+            return None
+        d = d.get(k)
+    return d
+
+
+def _n(x) -> str:
+    """A number from a JSON file, formatted; never invents one."""
+    if x is None or x == "":
+        return ""
+    if isinstance(x, bool):
+        return "yes" if x else "no"
+    if isinstance(x, (int, float)):
+        if float(x).is_integer():
+            return f"{int(x):,}"
+        return f"{x:.2g}" if abs(x) < 1 else f"{x:,.1f}".rstrip("0").rstrip(".")
+    return _clean(str(x))
+
+
+def _unit(v: str, unit: str) -> str:
+    return v + unit if v else ""
+
+
+def _pct(share) -> str:
+    return f"{share * 100:.0f}%" if isinstance(share, (int, float)) else ""
+
+
+def _top(mix) -> str:
+    if not isinstance(mix, dict) or not mix:
+        return ""
+    k = max(mix, key=lambda x: mix[x] or 0)
+    return f"{k} ({mix[k]})"
+
+
+def _to_num(s: str) -> float | None:
+    m = re.search(r"(\d[\d,]*\.?\d*)\s*([kKmM])?\b", s or "")
+    if not m:
+        return None
+    v = float(m.group(1).replace(",", ""))
+    return v * {"k": 1e3, "m": 1e6}.get((m.group(2) or "").lower(), 1)
+
+
+def _tok(s: str) -> set[str]:
+    return {w for w in re.findall(r"[a-z0-9]+", s.lower()) if len(w) >= 3 and w not in GENERIC}
+
+
+def _same_brand(cell: str, brand: dict) -> bool:
+    c = cell.lower()
+    if brand["client"] and "client" in c:
+        return True
+    words = re.findall(r"[a-z0-9]+", c)
+    acro = "".join(w[0] for w in re.findall(r"[A-Za-z]+", brand["name"]) if w[0].isupper()).lower()
+    return brand["name"].lower() in c or bool(_tok(brand["name"]) & _tok(cell)) or (len(acro) >= 3 and acro in words)
+
+
+def _wtc(text: str) -> list[dict]:
+    """Rows of a stage file's "What to change for the client" table."""
+    part = text.split("What to change for the client", 1)[1] if "What to change for the client" in text else ""
+    rows = _md_table(part, "change to")
+    if len(rows) < 2:
+        return []
+    h = rows[0]
+    ix = {"element": _col(h, "element"), "today": _col(h, "client today"), "score": _col(h, "score"),
+          "best": _col(h, "best competitor"), "change": _col(h, "change to"), "why": _col(h, "why")}
+    return [{k: _clean(_cell(r, i)) for k, i in ix.items()} for r in rows[1:]]
+
+
+def _points(body: str, limit: int = 5) -> list[dict]:
+    """Top-level list items ("1. **Title.** text" or "- **Title** text") with their first link."""
+    items, cur = [], None
+    for ln in body.splitlines():
+        if re.match(r"^(\d+\.|[-*])\s+", ln):
+            cur = [re.sub(r"^(\d+\.|[-*])\s+", "", ln)]
+            items.append(cur)
+        elif cur is not None and ln.startswith((" ", "\t")) and ln.strip():
+            cur.append(re.sub(r"^\s*(\d+\.|[-*])\s+", "", ln.strip()))
+        elif not ln.strip() or ln.startswith("#"):
+            cur = None if ln.startswith("#") else cur
+    out = []
+    for parts in items:
+        raw = " ".join(parts)
+        url = re.search(r"https?://[^\s,;)]+", raw)
+        m = re.match(r"\*\*(.+?)\*\*\s*(.*)", raw)
+        title, rest = (m.group(1), m.group(2)) if m else ("", raw)
+        text = _clean(rest)
+        out.append({"title": _clean(title).rstrip("."), "text": _short(text, 140), "full": text if len(text) > 140 else "",
+                    "url": url.group(0) if url else ""})
+    return out[:limit]
+
+
+class _Ctx:
+    """Reads and caches audit files for the channel tabs."""
+
+    def __init__(self, audit: Path, brands: list[dict], scorecard: dict, master: list[dict], stop: list[dict], levers: dict):
+        self.audit, self.brands, self.scorecard = audit, brands, scorecard
+        self.master, self.stop, self.levers = master, stop, levers
+        self._files: dict = {}
+        self.exclude = set(scorecard.get("benchmark_excludes") or [])
+
+    def r(self, slug: str, name: str) -> dict:
+        key = (slug, name)
+        if key not in self._files:
+            self._files[key] = _json(self.audit / "research" / slug / name)
+        return self._files[key]
+
+    def md(self, name: str) -> str:
+        if name not in self._files:
+            self._files[name] = _text(self.audit / name)
+        return self._files[name]
+
+    def table(self, name: str, must: str) -> list[list[str]]:
+        key = (name, "table", must)
+        if key not in self._files:
+            self._files[key] = _md_table(self.md(name), must)
+        return self._files[key]
+
+    def presence(self, slug: str, channel: str) -> dict:
+        items = self.r(slug, "presence.json").get("items") or []
+        return next((i for i in items if i.get("channel") == channel), {})
+
+
+def _md_value(ctx: _Ctx, md: tuple, brand: dict) -> str:
+    name, must, head = md
+    rows = ctx.table(name, must)
+    if len(rows) < 2:
+        return ""
+    h = [x.lower() for x in rows[0]]
+    if head.startswith("="):
+        i = h.index(head[1:]) if head[1:] in h else None
+    else:
+        i = _col(rows[0], head)
+    row = next((r for r in rows[1:] if r and _same_brand(_clean(r[0]), brand)), None)
+    v = _clean(_cell(row, i)) if row else ""
+    return "" if v.lower() in MISSING else v
+
+
+def _safe_url(u) -> str:
+    """Only web links go into href attributes."""
+    return u if isinstance(u, str) and re.match(r"^https?://", u) else ""
+
+
+def _ig_top_post(ig: dict) -> str:
+    posts = [p for p in ig.get("posts") or [] if isinstance(p.get("likes"), int)]
+    if not posts:
+        return ""
+    p = max(posts, key=lambda x: x["likes"])
+    return f"{p.get('type') or 'post'} with {p['likes']:,} likes"
+
+
+def _li(ctx, slug, field):
+    return ctx.presence(slug, "linkedin").get(field)
+
+
+# (key, label, help, md source (file, table must-have, header keyword; "=" means exact), JSON fallback)
+SOCIAL = ("04-social-media-analysis.md", "ig followers")
+LINKEDIN = ("04-social-media-analysis.md", "employees")
+PAID = ("05-performance-marketing.md", "active meta ads")
+SEARCH = ("05b-search-and-seo.md", "on-page")
+CHANNELS = [
+    {"id": "instagram", "title": "Instagram", "levers": ["L07", "L01"], "rows": ["instagram"], "presence": ["instagram"],
+     "help": "Instagram is a photo and short-video app. Brands use it to show their work and stay in front of buyers.",
+     "cols": [
+         ("followers", "Followers", "people who follow the account", SOCIAL + ("ig followers",),
+          lambda c, s: _n(_dig(c.r(s, "meta-insights.json"), "organic_instagram", "instagram_followers")
+                          or _dig(c.r(s, "social-growth.json"), "followers"))),
+         ("ppw", "Posts a week", "how often they post", SOCIAL + ("posts/week",),
+          lambda c, s: _n(_dig(c.r(s, "social-growth.json"), "posts_per_week"))),
+         ("reels", "Reels", "share of posts that are short videos (reels)", SOCIAL + ("reel share",),
+          lambda c, s: _pct(_dig(c.r(s, "meta-insights.json"), "organic_instagram", "reel_share"))),
+         ("er", "Engagement", "likes and comments as a share of followers", SOCIAL + ("=er",),
+          lambda c, s: _unit(_n(_dig(c.r(s, "social-growth.json"), "engagement_rate_pct")), "%")),
+         ("best", "Best post", "the post that did best", SOCIAL + ("breakout",),
+          lambda c, s: _ig_top_post(c.r(s, "instagram.json"))),
+         ("theme", "Main theme", "what they post most", SOCIAL + ("top theme",),
+          lambda c, s: _top(_dig(c.r(s, "social-growth.json"), "theme_mix"))),
+     ],
+     "areas": set(), "keywords": ["instagram", "reel"], "wtc": ["04-social-media-analysis.md"], "wtc_all": False},
+    {"id": "meta", "title": "Facebook & Meta ads", "levers": ["L08"], "rows": ["facebook", "meta_ads"],
+     "presence": ["facebook", "meta_ads"],
+     "help": "Meta owns Facebook and Instagram. Meta ads are paid posts shown on both; the Meta Ad Library lists every live ad.",
+     "cols": [
+         ("ads", "Active Meta ads", "ads running today in the Meta Ad Library", PAID + ("active meta ads",),
+          lambda c, s: _n(_dig(c.r(s, "ads-meta.summary.json"), "total_active"))),
+         ("long", "Running 30+ days", "ads kept on for a month or more, usually because they work", PAID + ("long runners",),
+          lambda c, s: _n(_dig(c.r(s, "ads-meta.summary.json"), "long_runners"))),
+         ("new", "New in 30 days", "ads started in the last month", PAID + ("new in 30",),
+          lambda c, s: _n(_dig(c.r(s, "ads-meta.summary.json"), "new_last_n_days"))),
+         ("fb", "Facebook followers", "people who follow the Facebook page", SOCIAL + ("fb followers",),
+          lambda c, s: _n(_dig(c.r(s, "meta-insights.json"), "facebook", "followers")
+                          or _dig(c.r(s, "meta-insights.json"), "facebook", "likes"))),
+         ("place", "FB+IG / IG / FB", "where the ads are shown: both apps, Instagram only, Facebook only", PAID + ("fb+ig",),
+          lambda c, s: " / ".join(_n(v) for v in (_dig(c.r(s, "ads-meta.summary.json"), "placement_mix") or {}).values())),
+         ("format", "Main format", "image, video or carousel", PAID + ("main format",),
+          lambda c, s: _top(_dig(c.r(s, "ads-meta.summary.json"), "format_mix"))),
+         ("cta", "Main button", "the button on the ad", PAID + ("main cta",),
+          lambda c, s: _top(_dig(c.r(s, "ads-meta.summary.json"), "cta_mix"))),
+     ],
+     "areas": set(), "keywords": ["meta ad", "meta pixel", "pixel", "facebook", "click-to-whatsapp"],
+     "wtc": ["05-performance-marketing.md", "04-social-media-analysis.md"],
+     "wtc_all": False},
+    {"id": "google-ads", "title": "Google Ads", "levers": ["L09"], "rows": ["google_ads"], "presence": ["google_ads"],
+     "help": "Google Ads are the paid results at the top of Google. "
+             "Google's Ads Transparency Center lists every advertiser's ads.",
+     "cols": [
+         ("gads", "Google ads found", "ads listed in the Ads Transparency Center (India)", PAID + ("google ads",),
+          lambda c, s: _n(_dig(c.r(s, "ads-google.summary.json"), "total_active"))),
+         ("formats", "Formats seen", "text, image or video ads", None,
+          lambda c, s: ", ".join(c.r(s, "ads-google.json").get("formats_seen") or [])),
+         ("group", "Type of rival", "direct = same buyers and city", PAID + ("=group",), lambda c, s: ""),
+     ],
+     "areas": set(), "keywords": ["google search", "google ads", "landing page", "search campaign", "test budget"],
+     "wtc": ["05-performance-marketing.md"], "wtc_all": False},
+    {"id": "search", "title": "Google search & SEO", "levers": ["L10", "L03"], "rows": ["seo", "google_presence", "reputation"],
+     "presence": [],
+     "help": "SEO means getting found on Google without paying. It also covers your Google Maps listing and its reviews.",
+     "cols": [
+         ("onpage", "On-page score", "a 0–100 check of page titles, headings and descriptions", SEARCH + ("on-page",),
+          lambda c, s: _n(_dig(c.r(s, "seo.json"), "onpage_score"))),
+         ("top10", "Category searches in top 10", "how many of 10 common buyer searches show the brand",
+          SEARCH + ("category top",),
+          lambda c, s: ""),
+         ("rating", "Rating (reviews)", "star rating and number of reviews", SEARCH + ("rating",),
+          lambda c, s: _n(c.presence(s, "google_reviews").get("size"))),
+         ("blog", "Blog posts / newest", "articles that bring in search visits", SEARCH + ("blog",),
+          lambda c, s: _n(_dig(c.r(s, "seo.json"), "blog_posts"))),
+         ("lcp", "Mobile load", "seconds until the main part of the page shows on a phone", SEARCH + ("lcp",),
+          lambda c, s: _unit(_n(_dig(c.r(s, "brand-identity.json"), "mobile_lcp_seconds")), " s")),
+         ("complaint", "Top complaint", "the most common complaint in reviews", SEARCH + ("complaint",), lambda c, s: ""),
+     ],
+     "areas": {"seo", "google", "reputation", "directories"}, "keywords": ["seo", "google business", "google review", "schema"],
+     "wtc": ["05b-search-and-seo.md"], "wtc_all": True},
+    {"id": "linkedin", "title": "LinkedIn", "levers": ["L06", "L15"], "rows": ["linkedin"], "presence": ["linkedin"],
+     "help": "LinkedIn is the work social network. Business buyers check suppliers and their people there.",
+     "cols": [
+         ("followers", "Followers", "people who follow the company page", LINKEDIN + ("=followers",),
+          lambda c, s: _n(_li(c, s, "size"))),
+         ("employees", "Employees", "staff listed on LinkedIn", LINKEDIN + ("employees",), lambda c, s: ""),
+         ("cadence", "How often they post", "posting rhythm seen", LINKEDIN + ("cadence",),
+          lambda c, s: _n(_li(c, s, "activity"))),
+         ("what", "What they post", "the main kinds of posts", LINKEDIN + ("what they post",), lambda c, s: ""),
+         ("best", "Best post (reactions)", "reactions on their best recent post", LINKEDIN + ("best post",), lambda c, s: ""),
+         ("score", "Audit score /10", "the audit's 0–10 rating of the page", LINKEDIN + ("=score",), lambda c, s: ""),
+     ],
+     "areas": {"linkedin"}, "keywords": ["linkedin"], "wtc": ["04-social-media-analysis.md"], "wtc_all": False},
+]
+TILE_SKIP = {"theme", "group", "complaint", "what"}
+
+
+def _cell_value(ctx: _Ctx, col: tuple, brand: dict) -> str:
+    _, _, _, md, js = col
+    v = _md_value(ctx, md, brand) if md else ""
+    if not v:
+        try:
+            v = js(ctx, brand["slug"]) or ""
+        except (TypeError, ValueError, AttributeError):
+            v = ""
+    return _short(v, 70) if v.lower() not in MISSING else ""
+
+
+def _channel_table(ctx: _Ctx, spec: dict) -> dict:
+    cols = spec["cols"]
+    rows = []
+    for b in ctx.brands:
+        cells = [_cell_value(ctx, c, b) for c in cols]
+        if b["client"] or any(cells):
+            rows.append({"name": b["name"] + (" (you)" if b["client"] else ""), "client": b["client"], "slug": b["slug"],
+                         "fits": b["slug"] not in ctx.exclude, "cells": [x or "–" for x in cells], "raw": cells})
+    rows.sort(key=lambda r: -(_to_num(r["raw"][0]) if _to_num(r["raw"][0]) is not None else -1))
+
+    def isnum(v: str) -> bool:
+        return bool(re.match(r"^[~≥≤<>+]?\s*[\d₹]", v))
+
+    numeric = [sum(isnum(r["raw"][i]) for r in rows) * 2 >= max(1, sum(bool(r["raw"][i]) for r in rows))
+               for i in range(len(cols))]
+    return {"cols": [{"label": c[1], "help": c[2], "num": numeric[i]} for i, c in enumerate(cols)], "rows": rows}
+
+
+def _todo(ctx: _Ctx, spec: dict) -> list[dict]:
+    kws = spec["keywords"]
+    out, seen = [], set()
+
+    def hit(*texts: str) -> bool:
+        t = " ".join(texts).lower()
+        return any(k in t for k in kws)
+
+    rows = [a for a in ctx.master if a["group"].lower() not in ("keep", "stop")]
+    picked = [a for a in rows if a["area"].lower() in spec["areas"] or hit(a["area"], a["element"])]
+    if len(picked) < 3:
+        picked += [a for a in rows if a not in picked and hit(a["change"])][: 3 - len(picked)]
+    for a in picked:
+        title, change = _clean(a["element"]), _clean(a["change"])
+        seen.add(title.lower()[:14])
+        meta = (f"now {a['now']}/10" if a["now"] else "", f"week {a['week']}" if a["week"] else "", a["owner"])
+        out.append({"title": title, "short": _short(change, 140), "full": change if len(change) > 140 else "",
+                    "meta": " · ".join(x for x in meta if x)})
+    for name in spec["wtc"]:
+        for w in _wtc(ctx.md(name)):
+            if not (spec["wtc_all"] or hit(w["element"], w["change"])) or w["element"].lower()[:14] in seen:
+                continue
+            seen.add(w["element"].lower()[:14])
+            out.append({"title": w["element"], "short": _short(w["change"], 140),
+                        "full": w["change"] if len(w["change"]) > 140 else "",
+                        "meta": f"now {w['score']}/10" if re.match(r"^\d", w["score"]) else ""})
+    return out[:10]
+
+
+def _dont(ctx: _Ctx, spec: dict) -> list[dict]:
+    kws = spec["keywords"]
+    out = []
+    for s in ctx.stop:
+        if any(k in s["title"].lower() for k in kws) or s.get("lever") in spec["levers"]:
+            out.append({"title": s["title"], "text": s["text"], "full": s.get("full", "")})
+    named = {s.get("lever") for s in ctx.stop}
+    for lid in spec["levers"]:
+        lv = ctx.levers.get(lid)
+        if lv and lv["priority"] == "LOW" and lid not in named:
+            out.append({"title": f"{lv['name']} (fit {_fmt(lv['fit'])}/100)", "text": _short(lv["reason"], 140),
+                        "full": lv["reason"] if len(lv["reason"]) > 140 else ""})
+    for a in ctx.master:
+        if a["group"].lower() == "stop" and any(k in a["element"].lower() for k in kws):
+            out.append({"title": _clean(a["element"]), "text": _short(_clean(a["change"]), 140), "full": ""})
+    return out[:6]
+
+
+def _works(ctx: _Ctx, spec: dict) -> list[dict]:
+    """Best posts, ads, pages and patterns from the other brands, with their numbers."""
+    out = []
+    others = [b for b in ctx.brands if not b["client"]]
+    cid = spec["id"]
+    if cid == "instagram":
+        posts = []
+        for b in others:
+            for p in ctx.r(b["slug"], "instagram.json").get("posts") or []:
+                if isinstance(p.get("likes"), int):
+                    posts.append((p["likes"], b["name"], p))
+        for likes, name, p in sorted(posts, key=lambda x: -x[0])[:5]:
+            txt = _clean(p.get("hook") or p.get("caption") or "")
+            meta = " · ".join(x for x in (f"{likes:,} likes", f"{p['comments']:,} comments" if isinstance(p.get("comments"), int)
+                                          else "", p.get("type") or "", p.get("date") or "") if x)
+            out.append({"title": name, "text": _short(txt, 140) or "(no caption)", "meta": meta, "url": _safe_url(p.get("url"))})
+        out += [p for p in _points(_section(ctx.md("04-social-media-analysis.md"), r"\d*\.?\s*What content wins"), 8)
+                if "instagram" in (p["title"] + p["text"] + p["full"]).lower()][:2]
+    elif cid == "meta":
+        ads = []
+        for b in others:
+            for a in _dig(ctx.r(b["slug"], "ads-meta.summary.json"), "top_long_runners") or []:
+                if isinstance(a.get("days"), (int, float)):
+                    ads.append((a["days"], b["name"], a))
+        seen: set = set()
+        for days, name, a in sorted(ads, key=lambda x: -x[0]):
+            if (name, a.get("headline")) in seen or len(seen) >= 5:
+                continue
+            seen.add((name, a.get("headline")))
+            parts = (f"running {int(days)} days", a.get("format") or "", f"button: {a['cta']}" if a.get("cta") else "",
+                     " + ".join(a.get("platforms") or []))
+            meta = " · ".join(x for x in parts if x)
+            url = f"https://www.facebook.com/ads/library/?id={a['id']}" if str(a.get("id") or "").isdigit() else ""
+            out.append({"title": f"{name}: {_clean(a.get('headline') or '')}".rstrip(": "),
+                        "text": _short(_clean(a.get("text") or ""), 140), "meta": meta, "url": url})
+        out += _points(_section(ctx.md("05-performance-marketing.md"), r"\d*\.?\s*Winning creative"), 3)
+    elif cid == "google-ads":
+        rows = ctx.table("05-performance-marketing.md", "landing page")
+        if len(rows) > 1:
+            h = rows[0]
+            for r in rows[1:]:
+                b = _clean(_cell(r, 0))
+                if any(_same_brand(b, x) for x in ctx.brands if x["client"]):
+                    continue
+                out.append({"title": f"{b}: {_clean(_cell(r, _col(h, 'landing')))}",
+                            "text": _short("Offer: " + _clean(_cell(r, _col(h, "offer")))
+                                           + ". Proof: " + _clean(_cell(r, _col(h, "proof")))
+                                           + ". Button: " + _clean(_cell(r, _col(h, "form"))), 140),
+                            "meta": ("Weak spot: " + _clean(_cell(r, _col(h, "weakness"))))
+                            if _clean(_cell(r, _col(h, "weakness"))) not in MISSING else "",
+                            "url": ""})
+        for b in others:
+            g = ctx.r(b["slug"], "ads-google.json")
+            note = next((x for x in g.get("notes") or [] if "sample" in x.lower()), "")
+            if g.get("total_active") and note:
+                out.append({"title": f"{b['name']}: {_n(g['total_active'])} Google ads", "text": _short(_clean(note), 140),
+                            "meta": ", ".join(g.get("formats_seen") or []), "url": g.get("url") or ""})
+    elif cid == "search":
+        out += _points(_section(ctx.md("05b-search-and-seo.md"), r"Search-led brands"), 4)
+        rows = ctx.table("05b-search-and-seo.md", "local pack")
+        if len(rows) > 1:
+            h = rows[0]
+            for r in rows[1:6]:
+                out.append({"title": "Search: " + _clean(_cell(r, _col(h, "search"))),
+                            "text": "Top 3 on Google Maps: " + _short(_clean(_cell(r, _col(h, "local pack"))), 120),
+                            "meta": "You: " + _clean(_cell(r, _col(h, "client"))), "url": ""})
+    elif cid == "linkedin":
+        out += [p for p in _points(_section(ctx.md("04-social-media-analysis.md"), r"\d*\.?\s*What content wins"), 8)
+                if "instagram" not in p["title"].lower()][:4]
+        rows = ctx.table(*LINKEDIN)
+        if len(rows) > 1:
+            h = rows[0]
+            for r in rows[1:5]:
+                out.append({"title": _clean(r[0]), "text": "Best post: " + _clean(_cell(r, _col(h, "best post"))),
+                            "meta": _clean(_cell(r, _col(h, "what they post"))), "url": ""})
+    return out
+
+
+def _channel(ctx: _Ctx, spec: dict) -> dict:
+    table = _channel_table(ctx, spec)
+    client = next((r for r in table["rows"] if r["client"]), None)
+    tiles = [{"label": c["label"], "help": c["help"], "value": client["raw"][i] if client else ""}
+             for i, c in enumerate(table["cols"]) if spec["cols"][i][0] not in TILE_SKIP] if client else []
+    tiles = [t for t in tiles if t["value"]] or []
+    statuses = [ctx.presence("_client", ch) for ch in spec["presence"]]
+    absent = bool(spec["presence"]) and all(s.get("present") != "yes" for s in statuses)
+    notes = [_clean(" ".join(str(x) for x in (s.get("size"), s.get("activity")) if x)) for s in statuses]
+    if absent:
+        tiles = [t for t in tiles if _to_num(t["value"]) is not None]
+    if "facebook" in spec["presence"]:
+        fb = ctx.r("_client", "facebook.json")
+        if fb.get("available") is False and fb.get("error"):
+            notes.append("Facebook page: " + _clean(fb["error"]))
+    rows = {r.get("id"): r for r in ctx.scorecard.get("rows") or []}
+    names = {b["slug"]: b["name"] for b in ctx.brands}
+    scores = []
+    for rid in spec["rows"]:
+        row = rows.get(rid)
+        if not row:
+            continue
+        cells = row.get("cells") or {}
+        c, best = cells.get("_client") or {}, row.get("best")
+        reason = _clean(c.get("reason"))
+        best_reason = _clean((cells.get(best) or {}).get("reason")) if best else ""
+        scores.append({"name": row.get("name") or rid, "client": _fmt(_num(c.get("score"))), "band": _band(_num(c.get("score"))),
+                       "best": names.get(best, best) or "–", "best_score": _fmt(_num(row.get("best_score"))),
+                       "reason": _short(reason, 140), "reason_full": reason if len(reason) > 140 else "",
+                       "best_reason": _short(best_reason, 140)})
+    fit_rows = [r for r in table["rows"] if not r["client"] and r["fits"] and _to_num(r["raw"][0]) is not None]
+    leader = max(fit_rows, key=lambda r: _to_num(r["raw"][0])) if fit_rows else None
+    lever = next((ctx.levers[i] for i in spec["levers"] if i in ctx.levers), None)
+    others = [ctx.levers[i] for i in spec["levers"][1:] if i in ctx.levers and ctx.levers[i]["priority"] in VERDICT]
+    related = [{"name": lv["name"], "verdict": VERDICT[lv["priority"]][0], "fit": _fmt(lv["fit"])} for lv in others]
+    files = sorted({c[3][0] for c in spec["cols"] if c[3]} | set(spec["wtc"]))
+    return {"id": spec["id"], "title": spec["title"], "help": spec["help"], "verdict": _verdict(lever), "related": related,
+            "absent": absent, "notes": [n for n in notes if n], "tiles": tiles, "scores": scores, "table": table,
+            "leader": {"name": leader["name"], "value": leader["raw"][0],
+                       "label": table["cols"][0]["label"].lower()} if leader else {},
+            "works": _works(ctx, spec), "todo": _todo(ctx, spec), "dont": _dont(ctx, spec),
+            "sources": files + ["08b-channel-scorecard.json", "09-strategy-scores.computed.json", "09b-action-plan.md",
+                                "research/<brand>/ (presence, meta-insights, social-growth, instagram, ads-*.summary, seo)"]}
+
+
+# ---------- look and feel ----------
+
+def _look(ctx: _Ctx) -> dict:
+    rows = {r.get("id"): r for r in ctx.scorecard.get("rows") or []}
+
+    def score(slug: str, row: str) -> float | None:
+        return _num(((rows.get(row) or {}).get("cells") or {}).get(slug, {}).get("score"))
+
+    pool = [b for b in ctx.brands if not b["client"] and b["slug"] not in ctx.exclude and ctx.r(b["slug"], "brand-identity.json")]
+    pool.sort(key=lambda b: (-(score(b["slug"], "brand_identity") or -1), -(score(b["slug"], "website_experience") or -1)))
+    picked = [b for b in ctx.brands if b["client"]] + pool[:2]
+    cols = []
+    for b in picked:
+        bi = ctx.r(b["slug"], "brand-identity.json")
+        if not bi and not b["client"]:
+            continue
+        fonts = [f for f in bi.get("fonts") or [] if f.get("family")]
+        bs, ws = score(b["slug"], "brand_identity"), score(b["slug"], "website_experience")
+        cols.append({
+            "name": b["name"], "client": b["client"],
+            "brand": _fmt(bs), "brand_band": _band(bs), "web": _fmt(ws), "web_band": _band(ws),
+            "img": _image(ctx.audit / "research" / b["slug"] / "brand-mobile.jpg"),
+            "facts": [
+                ("Fonts", f"{len(fonts)}: " + ", ".join(f"{f['family']} ({f.get('elements', '?')})" for f in fonts[:5])
+                 if fonts else ""),
+                ("Headline font", _n(bi.get("heading_font"))),
+                ("Headlines", _short(" · ".join(_clean(h) for h in (bi.get("headlines") or [])[:3]), 120)),
+                ("Mobile load (LCP)", _unit(_n(bi.get("mobile_lcp_seconds")), " s")),
+                ("Full load time", _unit(_n(bi.get("mobile_load_seconds")), " s")),
+                ("Page weight", _unit(_n(bi.get("page_weight_kb")), " KB")),
+                ("Files loaded", _n(bi.get("requests"))),
+                ("Popups on load", _n(bi.get("popups_on_load"))),
+                ("Buttons and links", _short(" · ".join(_clean(x) for x in (bi.get("ctas") or [])[:4]), 110)),
+            ],
+            "palette": [{"hex": p.get("hex"), "share": _pct(p.get("share"))} for p in bi.get("palette") or []
+                        if re.match(r"^#[0-9a-fA-F]{3,8}$", str(p.get("hex") or ""))][:6],
+            "logo": _safe_url(bi.get("logo_url")),
+        })
+    if not any(c["img"] or c["palette"] or any(v for _, v in c["facts"]) for c in cols):
+        return {}
+    labels = [f[0] for f in cols[0]["facts"]]
+    facts = [{"label": lab, "values": [c["facts"][i][1] or "–" for c in cols]} for i, lab in enumerate(labels)
+             if any(c["facts"][i][1] for c in cols)]
+    text = ctx.md("04b-brand-and-website.md")
+    return {"cols": cols, "facts": facts,
+            "changes": [{"title": w["element"], "today": _short(w["today"], 110), "score": w["score"],
+                         "change": _short(w["change"], 140), "full": w["change"] if len(w["change"]) > 140 else "",
+                         "best": _short(w["best"], 120)} for w in _wtc(text)],
+            "best_do": _points(_section(text, r"What the best do"), 5),
+            "targets": _points(_section(text, r"Fix \(client\)"), 6),
+            "keep": _points(_section(text, r"Keep \(client\)"), 5)}
+
+
 # ---------- public ----------
+
+TABS = [("overview", "Overview"), ("instagram", "Instagram"), ("meta", "Facebook & Meta ads"), ("google-ads", "Google Ads"),
+        ("search", "Google search"), ("linkedin", "LinkedIn"), ("look", "Look & feel"), ("plan", "Plan")]
+
 
 def build_dashboard_data(audit: Path) -> dict:
     audit = Path(audit)
@@ -519,11 +1081,21 @@ def build_dashboard_data(audit: Path) -> dict:
     compared = len([b for b in scorecard.get("brands") or [] if b.get("slug") != "_client" and b.get("slug") not in exclude])
     fit, other = _worked(glance)
     keep, stop = _keep_stop(plan_md, master)
+    levers = _levers(audit)
     phases, kpis, plan_total = _plan(road_md)
     actions = _actions(glance.get("actions") or master[:15])
+    flat = [a for g in actions for a in g["items"]]
+    first = _first_thing(_text(audit / "FINAL-brand-growth-audit.md"))
+    first_short = re.split(r"(?<=[.!?])\s+", first, maxsplit=1)[0] if first else ""
     links = [{"href": f, "label": label} for f, label in (
         ("FINAL-brand-growth-audit.html", "Full report (web page)"), ("FINAL-brand-growth-audit.xlsx", "Full report (Excel)"),
         ("FINAL-brand-growth-audit.md", "Full report (text)")) if (audit / f).is_file()]
+    ctx = _Ctx(audit, brands, scorecard, master, stop, levers)
+    channels = []
+    for spec in CHANNELS:
+        ch = _channel(ctx, spec)
+        if len(ch["table"]["rows"]) > 1 or ch["scores"] or ch["verdict"]:
+            channels.append(ch)
 
     data = {
         "name": name, "url": glance.get("url") or meta.get("brand_url"), "date": _date(audit, meta),
@@ -532,41 +1104,134 @@ def build_dashboard_data(audit: Path) -> dict:
         "business_type": {"b2b": "business-to-business services brand", "consumer": "consumer brand"}.get(
             glance.get("business_type") or "", ""),
         "engine": _engine(glance.get("client_engine")),
-        "first_thing": _first_thing(_text(audit / "FINAL-brand-growth-audit.md")),
-        "topics": _topics(glance),
-        "actions": actions, "action_count": sum(len(g["items"]) for g in actions),
+        "first_thing": first, "first_short": first_short, "first_rest": first[len(first_short):].strip(),
+        "topics": _topic_cards(_topics(glance), master, levers),
+        "not_for_you": _not_for_you(levers, stop),
+        "actions": actions, "action_count": len(flat), "top5": flat[:5], "all_actions": flat,
         "worked_fit": fit, "worked_other": other,
         "presence": _presence(audit, brands),
         "keep": keep, "stop": stop,
+        "channels": channels,
+        "look": _look(ctx),
         "phases": phases, "kpis": kpis,
         "budget": _budget(_json(audit / "09-strategy-scores.computed.json"), plan_total),
         "evidence": _evidence(_text(audit / "12-evidence-check.md"), road_md),
-        "looks": _looks(audit, scorecard, brands),
         "links": links,
     }
-    data["glossary"] = _glossary({k: v for k, v in data.items() if k not in ("looks", "presence")})
-    return data
+    data["glossary"] = _glossary({k: v for k, v in data.items() if k not in ("look", "presence")})
+    return _no_emoji(_apply_plain(data, _plain(audit)))
 
 
-SECTIONS = [  # (id, nav label, data key that must be non-empty)
-    ("compare", "Scores", "topics"), ("actions", "Do first", "actions"), ("worked", "What worked", "worked_fit"),
-    ("presence", "Where you show up", "presence"), ("keep-stop", "Keep / stop", "keep_stop"),
-    ("plan", "90-day plan", "plan"), ("budget", "Budget", "budget"), ("confirm", "Confirm", "evidence"),
-    ("look", "Look and feel", "looks"),
-]
+# ---------- plain-language layer (dashboard-plain.json, written per audit by the orchestrator) ----------
+
+PLAIN_CHANNELS = ("instagram", "meta", "google-ads", "search", "linkedin")
+PLAIN_SUBS = {r"\bTTBS\b": "Tata Tele Business Services",
+               r"\s*\((?:[A-Za-z ]+:\s*)?fit\s+\d+(?:/100)?[^)]*\)": "",
+               r",?\s*\b[Ff]it\s+\d+(?:/100)?\b": ""}
+
+
+def _s(x) -> str:
+    return x.strip() if isinstance(x, str) else ""
+
+
+def _ls(x) -> list[str]:
+    return [_s(i) for i in x if _s(i)] if isinstance(x, list) else []
+
+
+def _plain(audit: Path) -> dict:
+    """The plain-language file, checked field by field; {} when it is missing or unreadable."""
+    raw = _json(audit / "dashboard-plain.json")
+    if not isinstance(raw, dict) or not raw:
+        return {}
+
+    def rows(key: str, fields: tuple) -> list[dict]:
+        items = raw.get(key) if isinstance(raw.get(key), list) else []
+        return [{f: (i.get(f) if f == "n" else _s(i.get(f))) for f in fields} for i in items if isinstance(i, dict)]
+
+    chans = raw.get("channels") if isinstance(raw.get("channels"), dict) else {}
+    look = raw.get("look") if isinstance(raw.get("look"), dict) else {}
+    return {
+        "one_thing": _s(raw.get("one_thing")),
+        "topics": {t["topic"]: t for t in rows("topics", ("topic", "insight", "do", "skip")) if t["topic"]},
+        "actions": {a["n"]: a for a in rows("actions", ("n", "title", "do", "why", "who", "when")) if isinstance(a["n"], int)},
+        "not_for_you": [x for x in rows("not_for_you", ("what", "why_not", "instead")) if x["what"]],
+        "channels": {k: {"headline": _s(v.get("headline")), **{f: _ls(v.get(f)) for f in ("why", "why_not", "do", "dont")}}
+                     for k, v in chans.items() if k in PLAIN_CHANNELS and isinstance(v, dict)},
+        "look": {"headline": _s(look.get("headline")),
+                 "changes": [c for c in ({f: _s(i.get(f)) for f in ("now", "change_to", "why")}
+                                         for i in look.get("changes") or [] if isinstance(i, dict)) if c["change_to"]]},
+        "glossary": [{"term": g["term"], "means": g["meaning"]} for g in rows("glossary", ("term", "meaning")) if g["term"]],
+    }
+
+
+def _apply_plain(data: dict, plain: dict) -> dict:
+    data["plain"] = bool(plain)
+    if not plain:
+        return data
+    data["one_thing"] = plain["one_thing"]
+    for t in data["topics"]:
+        t["p"] = plain["topics"].get(t["topic"]) or {}
+    for a in data["all_actions"]:
+        a["p"] = plain["actions"].get(a["n"]) or {}
+    data["not_for_you_plain"] = plain["not_for_you"]
+    for c in data["channels"]:
+        c["plain"] = plain["channels"].get(c["id"]) or {}
+    if plain["look"]["headline"] or plain["look"]["changes"]:
+        data["look"] = data["look"] or {"cols": [], "facts": [], "changes": [], "best_do": [], "targets": [], "keep": []}
+        data["look"]["plain"] = plain["look"]
+    if plain["glossary"]:
+        data["glossary"] = plain["glossary"]
+    return _expand_names(data)
+
+
+def _expand_names(v):
+    """Analyst shorthand that is still visible next to the plain text gets its full name."""
+    if isinstance(v, str):
+        if v.startswith("data:"):
+            return v
+        for pat, full in PLAIN_SUBS.items():
+            v = re.sub(pat, full, v)
+        return v
+    if isinstance(v, dict):
+        return {k: _expand_names(x) for k, x in v.items()}
+    if isinstance(v, list):
+        return [_expand_names(x) for x in v]
+    return v
+
+
+EMOJI = re.compile("[\u2600-\u27bf\U0001f300-\U0001faff\ufe0f]+ ?")
+
+
+def _no_emoji(v):
+    """Quoted ad and post copy can carry emoji; the dashboard shows none."""
+    if isinstance(v, str):
+        return v if v.startswith("data:") else EMOJI.sub("", v)
+    if isinstance(v, dict):
+        return {k: _no_emoji(x) for k, x in v.items()}
+    if isinstance(v, list):
+        return [_no_emoji(x) for x in v]
+    return v
+
+
+def _tabs(data: dict) -> list[dict]:
+    have = {"overview": True, "look": bool(data["look"]),
+            "plan": bool(data["all_actions"] or data["phases"] or data["kpis"] or data["budget"] or data["evidence"])}
+    have.update({c["id"]: True for c in data["channels"]})
+    tabs = [{"id": i, "label": label} for i, label in TABS if have.get(i)]
+    return tabs or [{"id": "overview", "label": "Overview"}]
 
 
 def run_dashboard(audit: Path) -> dict:
     audit = Path(audit)
     data = build_dashboard_data(audit)
-    have = dict(data, keep_stop=data["keep"] or data["stop"], plan=data["phases"] or data["kpis"],
-                worked_fit=data["worked_fit"] or data["worked_other"])
-    sections = [{"id": i, "label": label} for i, label, key in SECTIONS if have.get(key)]
+    tabs = _tabs(data)
     env = Environment(loader=FileSystemLoader(TEMPLATES), autoescape=select_autoescape(["html", "j2"]))
-    html = env.get_template("dashboard.html.j2").render(d=data, sections=sections, generated=datetime.now().strftime("%Y-%m-%d"))
+    html = env.get_template("dashboard.html.j2").render(d=data, tabs=tabs, generated=datetime.now().strftime("%Y-%m-%d"))
     out = audit / "DASHBOARD.html"
     out.write_text(html, encoding="utf-8")
-    slim = dict(data, looks=[{k: v for k, v in x.items() if k != "img"} for x in data["looks"]])
-    (audit / "dashboard-data.json").write_text(json.dumps(slim, indent=2, ensure_ascii=False), encoding="utf-8")
-    return {"file": str(out), "data": str(audit / "dashboard-data.json"), "sections": [s["id"] for s in sections],
+    cols = [{k: v for k, v in c.items() if k != "img"} for c in (data["look"] or {}).get("cols", [])]
+    slim = dict(data, look=dict(data["look"], cols=cols)
+                if data["look"] else {})
+    (audit / "dashboard-data.json").write_text(json.dumps(slim, indent=2, ensure_ascii=False, default=str), encoding="utf-8")
+    return {"file": str(out), "data": str(audit / "dashboard-data.json"), "sections": [t["id"] for t in tabs],
             "size_kb": round(out.stat().st_size / 1024)}
