@@ -54,11 +54,11 @@ def test_cli_status_and_bad_dir(audit, tmp_path):
 
 def test_versions_match():
     import pathlib
-
-    import tomllib
+    import re
 
     from agency_growth import __version__
     root = pathlib.Path(__file__).parents[1]
     plugin = json.loads((root / ".claude-plugin" / "plugin.json").read_text())
-    py = tomllib.loads((root / "pyproject.toml").read_text())["project"]["version"]
+    # tomllib needs Python 3.11+; the plugin supports 3.10, so read the version line directly
+    py = re.search(r'^version = "([^"]+)"', (root / "pyproject.toml").read_text(), re.M).group(1)
     assert plugin["version"] == py == __version__
