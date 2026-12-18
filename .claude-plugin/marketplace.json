@@ -1,0 +1,14 @@
+{
+  "name": "agency-growth-intelligence",
+  "description": "Internal agency marketplace: the agency-growth brand growth audit plugin.",
+  "owner": {
+    "name": "Agency Growth Intelligence"
+  },
+  "plugins": [
+    {
+      "name": "agency-growth",
+      "source": "./",
+      "description": "Brand growth audit: competitors, social growth spikes, ads, influencers, scored strategy and 90-day roadmap."
+    }
+  ]
+}

@@ -1,0 +1,385 @@
+{
+ "brand": "Lumen Jewels",
+ "handle": "lumenjewels",
+ "url": "https://www.instagram.com/lumenjewels/",
+ "collected_on": "2026-12-18",
+ "source": "firecrawl",
+ "profile": {
+  "followers": 65000,
+  "following": 300,
+  "posts": 820
+ },
+ "posts": [
+  {
+   "url": "https://www.instagram.com/p/P00/",
+   "date": "2026-08-01",
+   "type": "reel",
+   "likes": 900,
+   "comments": 40,
+   "caption": "New festive drop, shop now #jewellery #festive",
+   "hashtags": [
+    "jewellery",
+    "festive"
+   ],
+   "theme": "product demo",
+   "views": 20000
+  },
+  {
+   "url": "https://www.instagram.com/p/P01/",
+   "date": "2026-08-07",
+   "type": "reel",
+   "likes": 910,
+   "comments": 40,
+   "caption": "New festive drop, shop now #jewellery #festive",
+   "hashtags": [
+    "jewellery",
+    "festive"
+   ],
+   "theme": "product demo",
+   "views": 20100
+  },
+  {
+   "url": "https://www.instagram.com/p/P02/",
+   "date": "2026-08-13",
+   "type": "carousel",
+   "likes": 6000,
+   "comments": 40,
+   "caption": "POV ring trend #trend #ring",
+   "hashtags": [
+    "jewellery",
+    "festive"
+   ],
+   "theme": "trend",
+   "views": 150000,
+   "audio": "Trending audio - Song X",
+   "hook": "POV: you found the perfect ring"
+  },
+  {
+   "url": "https://www.instagram.com/p/P03/",
+   "date": "2026-08-19",
+   "type": "reel",
+   "likes": 930,
+   "comments": 40,
+   "caption": "New festive drop, shop now #jewellery #festive",
+   "hashtags": [
+    "jewellery",
+    "festive"
+   ],
+   "theme": "product demo",
+   "views": 20300
+  },
+  {
+   "url": "https://www.instagram.com/p/P04/",
+   "date": "2026-08-25",
+   "type": "reel",
+   "likes": 940,
+   "comments": 40,
+   "caption": "New festive drop, shop now #jewellery #festive",
+   "hashtags": [
+    "jewellery",
+    "festive"
+   ],
+   "theme": "product demo",
+   "views": 20400
+  },
+  {
+   "url": "https://www.instagram.com/p/P05/",
+   "date": "2026-08-31",
+   "type": "carousel",
+   "likes": 950,
+   "comments": 40,
+   "caption": "New festive drop, shop now #jewellery #festive",
+   "hashtags": [
+    "jewellery",
+    "festive"
+   ],
+   "theme": "product demo"
+  },
+  {
+   "url": "https://www.instagram.com/p/P06/",
+   "date": "2026-09-06",
+   "type": "reel",
+   "likes": 960,
+   "comments": 40,
+   "caption": "New festive drop, shop now #jewellery #festive",
+   "hashtags": [
+    "jewellery",
+    "festive"
+   ],
+   "theme": "product demo",
+   "views": 20600
+  },
+  {
+   "url": "https://www.instagram.com/p/P07/",
+   "date": "2026-09-12",
+   "type": "reel",
+   "likes": 970,
+   "comments": 40,
+   "caption": "New festive drop, shop now #jewellery #festive",
+   "hashtags": [
+    "jewellery",
+    "festive"
+   ],
+   "theme": "product demo",
+   "views": 20700
+  },
+  {
+   "url": "https://www.instagram.com/p/P08/",
+   "date": "2026-09-18",
+   "type": "carousel",
+   "likes": 980,
+   "comments": 40,
+   "caption": "New festive drop, shop now #jewellery #festive",
+   "hashtags": [
+    "jewellery",
+    "festive"
+   ],
+   "theme": "product demo"
+  },
+  {
+   "url": "https://www.instagram.com/p/P09/",
+   "date": "2026-09-24",
+   "type": "reel",
+   "likes": 990,
+   "comments": 40,
+   "caption": "New festive drop, shop now #jewellery #festive",
+   "hashtags": [
+    "jewellery",
+    "festive"
+   ],
+   "theme": "product demo",
+   "views": 20900
+  },
+  {
+   "url": "https://www.instagram.com/p/P10/",
+   "date": "2026-09-30",
+   "type": "reel",
+   "likes": 1000,
+   "comments": 40,
+   "caption": "New festive drop, shop now #jewellery #festive",
+   "hashtags": [
+    "jewellery",
+    "festive"
+   ],
+   "theme": "product demo",
+   "views": 21000
+  },
+  {
+   "url": "https://www.instagram.com/p/P11/",
+   "date": "2026-10-06",
+   "type": "carousel",
+   "likes": 9000,
+   "comments": 40,
+   "caption": "New festive drop, shop now #jewellery #festive",
+   "hashtags": [
+    "jewellery",
+    "festive"
+   ],
+   "theme": "creator collab",
+   "views": 300000,
+   "collab_with": [
+    "riya.styles"
+   ],
+   "paid_partnership": true,
+   "hook": "3 ways to style one ring"
+  },
+  {
+   "url": "https://www.instagram.com/p/P12/",
+   "date": "2026-10-12",
+   "type": "reel",
+   "likes": 7000,
+   "comments": 40,
+   "caption": "New festive drop, shop now #jewellery #festive",
+   "hashtags": [
+    "jewellery",
+    "festive"
+   ],
+   "theme": "creator collab",
+   "views": 21200,
+   "collab_with": [
+    "meera.fits"
+   ]
+  },
+  {
+   "url": "https://www.instagram.com/p/P13/",
+   "date": "2026-10-18",
+   "type": "reel",
+   "likes": 1030,
+   "comments": 40,
+   "caption": "New festive drop, shop now #jewellery #festive",
+   "hashtags": [
+    "jewellery",
+    "festive"
+   ],
+   "theme": "product demo",
+   "views": 21300
+  },
+  {
+   "url": "https://www.instagram.com/p/P14/",
+   "date": "2026-10-24",
+   "type": "carousel",
+   "likes": 1040,
+   "comments": 40,
+   "caption": "New festive drop, shop now #jewellery #festive",
+   "hashtags": [
+    "jewellery",
+    "festive"
+   ],
+   "theme": "product demo"
+  },
+  {
+   "url": "https://www.instagram.com/p/P15/",
+   "date": "2026-10-30",
+   "type": "reel",
+   "likes": 1050,
+   "comments": 40,
+   "caption": "New festive drop, shop now #jewellery #festive",
+   "hashtags": [
+    "jewellery",
+    "festive"
+   ],
+   "theme": "product demo",
+   "views": 21500
+  },
+  {
+   "url": "https://www.instagram.com/p/P16/",
+   "date": "2026-11-05",
+   "type": "reel",
+   "likes": 1060,
+   "comments": 40,
+   "caption": "New festive drop, shop now #jewellery #festive",
+   "hashtags": [
+    "jewellery",
+    "festive"
+   ],
+   "theme": "product demo",
+   "views": 21600
+  },
+  {
+   "url": "https://www.instagram.com/p/P17/",
+   "date": "2026-11-11",
+   "type": "carousel",
+   "likes": 1070,
+   "comments": 40,
+   "caption": "New festive drop, shop now #jewellery #festive",
+   "hashtags": [
+    "jewellery",
+    "festive"
+   ],
+   "theme": "product demo"
+  },
+  {
+   "url": "https://www.instagram.com/p/P18/",
+   "date": "2026-11-17",
+   "type": "reel",
+   "likes": 1080,
+   "comments": 40,
+   "caption": "New festive drop, shop now #jewellery #festive",
+   "hashtags": [
+    "jewellery",
+    "festive"
+   ],
+   "theme": "product demo",
+   "views": 21800
+  },
+  {
+   "url": "https://www.instagram.com/p/P19/",
+   "date": "2026-11-23",
+   "type": "reel",
+   "likes": 1090,
+   "comments": 40,
+   "caption": "New festive drop, shop now #jewellery #festive",
+   "hashtags": [
+    "jewellery",
+    "festive"
+   ],
+   "theme": "product demo",
+   "views": 21900
+  },
+  {
+   "url": "https://www.instagram.com/p/P20/",
+   "date": "2026-11-29",
+   "type": "carousel",
+   "likes": 1100,
+   "comments": 40,
+   "caption": "New festive drop, shop now #jewellery #festive",
+   "hashtags": [
+    "jewellery",
+    "festive"
+   ],
+   "theme": "product demo"
+  },
+  {
+   "url": "https://www.instagram.com/p/P21/",
+   "date": "2026-12-05",
+   "type": "reel",
+   "likes": 1110,
+   "comments": 40,
+   "caption": "New festive drop, shop now #jewellery #festive",
+   "hashtags": [
+    "jewellery",
+    "festive"
+   ],
+   "theme": "product demo",
+   "views": 22100
+  },
+  {
+   "url": "https://www.instagram.com/p/P22/",
+   "date": "2026-12-11",
+   "type": "reel",
+   "likes": 1120,
+   "comments": 40,
+   "caption": "New festive drop, shop now #jewellery #festive",
+   "hashtags": [
+    "jewellery",
+    "festive"
+   ],
+   "theme": "product demo",
+   "views": 22200
+  },
+  {
+   "url": "https://www.instagram.com/p/P23/",
+   "date": "2026-12-17",
+   "type": "carousel",
+   "likes": 1130,
+   "comments": 40,
+   "caption": "New festive drop, shop now #jewellery #festive",
+   "hashtags": [
+    "jewellery",
+    "festive"
+   ],
+   "theme": "product demo"
+  }
+ ],
+ "follower_history": [
+  {
+   "date": "2026-06-28",
+   "followers": 50000
+  },
+  {
+   "date": "2026-07-28",
+   "followers": 51000
+  },
+  {
+   "date": "2026-08-28",
+   "followers": 52000
+  },
+  {
+   "date": "2026-09-28",
+   "followers": 53500
+  },
+  {
+   "date": "2026-10-28",
+   "followers": 62000
+  },
+  {
+   "date": "2026-11-28",
+   "followers": 63500
+  },
+  {
+   "date": "2026-12-28",
+   "followers": 65000
+  }
+ ],
+ "follower_history_source": "https://socialblade.com/instagram/user/lumenjewels"
+}

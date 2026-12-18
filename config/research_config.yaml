@@ -1,0 +1,140 @@
+# Research settings for /brand-growth-audit.
+# Edit values here; the Python tools and the agents read this file.
+
+competitors:
+  default_count: 12        # comparable brands to research
+  min_count: 4
+  max_count: 20
+  # rough mix of the competitor list (market-researcher aims for it)
+  group_mix:
+    direct: 0.5            # same category, same price band, same market
+    aspirational: 0.3      # bigger brands in the category that grew fast (incl. international)
+    adjacent: 0.2          # different category, same audience or same growth model
+  deep_dive_count: 4       # brands whose social growth spike is reverse-engineered (S3b)
+
+market:
+  default_country: IN      # ISO code used for Ad Library / Ads Transparency
+  currency: INR
+  budget_scenarios_monthly: [100000, 300000, 1000000]   # INR; the client's own budget is added if given
+
+crawl:
+  max_pages_per_site: 6    # home + up to 5 product/collection/about pages
+  rate_limit_seconds: 1.0  # minimum gap between requests to the same domain
+  timeout_seconds: 20
+  max_concurrent_sites: 4
+  respect_robots_txt: true
+  user_agent: "Mozilla/5.0 (compatible; AgencyGrowthAudit/0.1; public marketing research)"
+
+instagram:
+  posts_to_collect: 24     # most recent posts per brand (connector / browser, human speed)
+  breakout_multiplier: 3.0 # a post is a breakout when engagement >= 3x the brand's median
+  hike_multiplier: 2.0     # a month is a "hike" when follower growth >= 2x the median monthly growth
+  hike_min_growth_pct: 5.0 # ...and at least this % growth in the month
+
+ads:
+  long_runner_days: 30     # an ad running this long is treated as a probable winner
+  recent_days: 30          # "new ads in the last N days" = testing velocity
+
+youtube:
+  videos_to_read: 30
+
+# Rough tool-call budget per agent run (web searches + scrapes + browser steps). Agents stop and
+# write "(Not found: ...)" instead of searching forever.
+tool_call_budget:
+  brand-researcher: 30
+  market-researcher: 40
+  competitor-analyst: 60
+  social-media-analyst: 70
+  performance-analyst: 50
+  influencer-analyst: 60
+  growth-pattern-analyst: 60
+  brand-experience-analyst: 40
+  search-analyst: 45
+  growth-director: 15
+  creative-strategist: 15
+  evidence-auditor: 25
+
+# Stages and the files that prove a stage is done. `status` and `check` use this list.
+stages:
+  - id: S0
+    name: Setup
+    owner: orchestrator
+    files: [audit.json]
+  - id: S1
+    name: Brand research
+    owner: brand-researcher
+    files: [01-brand-profile.md]
+  - id: S1b
+    name: Where the client stands (presence + first scores)
+    owner: orchestrator
+    files: [01b-where-you-stand.md]
+  - id: S2
+    name: Market and competitor selection
+    owner: market-researcher
+    files: [02-market-research.md, competitors.json]
+  - id: S2b
+    name: Competitor website, look & feel and SEO scan
+    owner: orchestrator
+    files: []
+    optional: true
+  - id: S3
+    name: Competitor, social, performance, influencer, brand-experience and search analysis
+    owner: competitor-analyst, social-media-analyst, performance-analyst, influencer-analyst, brand-experience-analyst, search-analyst
+    files: [03-competitor-intelligence.md, 04-social-media-analysis.md, 05-performance-marketing.md, 06-influencer-opportunities.md, 04b-brand-and-website.md, 05b-search-and-seo.md]
+  - id: S3c
+    name: Presence map and channel scorecard
+    owner: orchestrator
+    files: [03b-presence-map.md, 08b-channel-scorecard.md, 08b-channel-scorecard.json]
+  - id: S3b
+    name: Social growth playbooks and growth engines
+    owner: growth-pattern-analyst
+    files: [07-social-growth-playbooks.md, 07b-growth-engines.md, 07b-growth-engines.json]
+  - id: S4
+    name: Competitor matrix
+    owner: orchestrator
+    files: [08-competitor-matrix.md, 08-competitor-matrix.json]
+  - id: S5
+    name: Strategy scoring
+    owner: growth-director
+    files: [09-strategy-scores.json, 09-strategy-prioritization.md]
+  - id: S6
+    name: Creative strategy
+    owner: creative-strategist
+    files: [10-creative-strategy.md]
+  - id: S7
+    name: Action plan and 30/60/90-day roadmap
+    owner: growth-director
+    files: [09b-action-plan.md, 11-90-day-growth-roadmap.md]
+  - id: S8
+    name: Evidence check
+    owner: evidence-auditor
+    files: [12-evidence-check.md]
+  - id: S9
+    name: Final report
+    owner: orchestrator
+    files: [FINAL-brand-growth-audit.md, FINAL-brand-growth-audit.html, FINAL-brand-growth-audit.xlsx]
+
+# Sections the final report must contain (ChatGPT's list + evidence + appendix).
+final_report_sections:
+  - Executive summary
+  - Where your brand stands today
+  - Brand diagnosis
+  - Look & feel and website
+  - Search and SEO
+  - Market analysis
+  - Competitor intelligence
+  - Competitor comparison matrix
+  - Social media analysis
+  - How comparable brands got their social growth
+  - What worked for each competitor and why
+  - Influencer strategy
+  - AI content and production strategy
+  - Performance marketing strategy
+  - What's lacking and what to do
+  - Recommended growth opportunities
+  - Priority scoring and justification
+  - Budget allocation scenarios
+  - 30/60/90-day execution roadmap
+  - KPIs and measurement framework
+  - Evidence and confidence
+  - Appendix

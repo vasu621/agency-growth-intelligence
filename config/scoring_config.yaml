@@ -1,0 +1,66 @@
+# Scoring settings for the 17 growth levers.
+# fit score = sum(weight x factor) / 5 x 100   (factors are 1-5, chosen by the growth-director)
+
+weights:
+  audience_fit: 0.25        # does the target audience live on this channel / respond to this format
+  industry_evidence: 0.25   # do comparable brands use it heavily (from the competitor matrix)
+  objective_fit: 0.20       # does it serve the stated objective (sales / leads / awareness / launch)
+  budget_feasibility: 0.15  # can the budget run it at a meaningful level
+  expected_impact: 0.15     # size of the upside in 90 days
+
+thresholds:
+  high: 75                  # fit >= 75 -> HIGH
+  medium: 55                # 55-74 -> MEDIUM, below -> LOW
+
+evidence_rule:
+  # A lever no comparable brand uses (no heavy/some in the matrix and no extra_evidence)
+  # gets industry_evidence capped at this value and can be at most "Medium (Test)".
+  cap_without_evidence: 2
+
+confidence:
+  high_min_brands: 3        # >= 3 brands with sourced evidence -> high confidence
+  medium_min_brands: 1      # 1-2 -> medium, 0 -> low
+
+budget:
+  # Monthly budget split. Inside a pool, money follows fit x spend intensity.
+  with_high_and_medium: {high: 0.75, medium: 0.20, reserve: 0.05}
+  high_only: {high: 0.95, reserve: 0.05}
+  medium_only: {medium: 0.90, reserve: 0.10}
+  # Relative cost to run a lever at a meaningful level (media + production + fees).
+  spend_intensity:
+    L01: 1.5
+    L02: 3.0
+    L03: 1.0
+    L04: 1.5
+    L05: 0.5
+    L06: 0.5
+    L07: 0.5
+    L08: 3.0
+    L09: 2.0
+    L10: 1.0
+    L11: 2.0
+    L12: 0.5
+    L13: 1.0
+    L14: 0.5
+    L15: 1.0
+    L16: 1.0
+    L17: 1.0
+
+levers:
+  L01: {name: "Micro / nano influencers", owner: influencer-analyst, dimension: influencer}
+  L02: {name: "Macro / celebrity influencers", owner: influencer-analyst, dimension: influencer}
+  L03: {name: "UGC, reviews and testimonials", owner: influencer-analyst, dimension: influencer}
+  L04: {name: "Professional shoots (photo / video)", owner: social-media-analyst, dimension: social}
+  L05: {name: "AI-generated content (AI reels, Higgsfield, AI models)", owner: social-media-analyst, dimension: social}
+  L06: {name: "Founder / expert-led content", owner: social-media-analyst, dimension: social}
+  L07: {name: "Organic reels, trends and series formats", owner: social-media-analyst, dimension: social}
+  L08: {name: "Meta ads (Instagram / Facebook)", owner: performance-analyst, dimension: paid}
+  L09: {name: "Google ads (Search, Shopping, PMax, YouTube)", owner: performance-analyst, dimension: paid}
+  L10: {name: "SEO and content marketing", owner: search-analyst, dimension: search}
+  L11: {name: "Marketplaces (Amazon, Flipkart, Myntra, Nykaa...)", owner: competitor-analyst, dimension: business}
+  L12: {name: "Retention, WhatsApp, email, loyalty and referral", owner: competitor-analyst, dimension: business}
+  L13: {name: "Community, PR and brand partnerships", owner: competitor-analyst, dimension: business}
+  L14: {name: "Local / offline (stores, events, pop-ups)", owner: competitor-analyst, dimension: business}
+  L15: {name: "B2B, corporate gifting and wholesale", owner: competitor-analyst, dimension: business}
+  L16: {name: "Website experience and conversion", owner: brand-experience-analyst, dimension: brand}
+  L17: {name: "Brand identity and creative consistency", owner: brand-experience-analyst, dimension: brand}

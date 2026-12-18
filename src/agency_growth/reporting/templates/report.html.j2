@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ title }}</title>
+<style>
+  :root { --ink:#1a1d23; --muted:#5b6270; --line:#e3e6eb; --accent:#3b4cca; --bg:#fafbfc;
+          --high:#0f7b4a; --med:#b26a00; --test:#7a5af8; --low:#8a8f98; }
+  * { box-sizing: border-box; }
+  body { margin:0; font: 15px/1.6 -apple-system, "Segoe UI", Roboto, Arial, sans-serif; color:var(--ink); background:var(--bg); }
+  .wrap { display:grid; grid-template-columns: 260px minmax(0, 1fr); max-width: 1320px; margin: 0 auto; }
+  nav { position: sticky; top:0; align-self:start; height:100vh; overflow:auto; padding: 28px 18px; border-right:1px solid var(--line); font-size:13px; }
+  nav a { display:block; color:var(--muted); text-decoration:none; padding:3px 0; }
+  nav a:hover { color:var(--accent); }
+  nav .brand { font-weight:700; color:var(--ink); font-size:15px; margin-bottom:12px; }
+  main { padding: 36px 48px 80px; background:#fff; min-height:100vh; }
+  h1 { font-size: 28px; margin: 0 0 6px; }
+  h2 { font-size: 21px; margin: 42px 0 10px; padding-top: 12px; border-top: 1px solid var(--line); }
+  h3 { font-size: 16.5px; margin: 26px 0 6px; }
+  .meta { color: var(--muted); font-size: 13px; margin-bottom: 24px; }
+  table { border-collapse: collapse; width: 100%; margin: 12px 0 18px; font-size: 13.5px; display:block; overflow-x:auto; }
+  th, td { border: 1px solid var(--line); padding: 6px 9px; text-align: left; vertical-align: top; }
+  th { background: #f3f5f8; font-weight: 600; white-space: nowrap; }
+  tr:nth-child(even) td { background: #fcfcfd; }
+  code { background:#f3f5f8; padding: 1px 5px; border-radius: 4px; font-size: 12.5px; }
+  blockquote { margin: 12px 0; padding: 8px 14px; border-left: 3px solid var(--accent); background:#f5f6fd; color:#333; }
+  a { color: var(--accent); word-break: break-word; }
+  .tag { font-size: 11.5px; padding: 1px 6px; border-radius: 10px; white-space: nowrap; }
+  .tag.v { background:#e6f4ec; color:#0f7b4a; } .tag.r { background:#eef1fd; color:#3b4cca; }
+  .tag.i { background:#fdf3e1; color:#8a5300; } .tag.n { background:#f0f1f3; color:#5b6270; }
+  .p-HIGH { color: var(--high); font-weight:700; } .p-MEDIUM { color: var(--med); font-weight:700; }
+  .p-TEST { color: var(--test); font-weight:700; } .p-LOW { color: var(--low); font-weight:700; }
+  main img { max-width: 100%; height: auto; border: 1px solid #d5d9e0; border-radius: 6px; vertical-align: top; }
+  td img { max-width: 260px; }
+  .sw { display:inline-block; width: .9em; height: .9em; border-radius: 2px; border: 1px solid #0003;
+        vertical-align: -1px; margin-right: 3px; }
+  @media (max-width: 900px) { .wrap { grid-template-columns: 1fr; } nav { display:none; } main { padding: 20px; } }
+  @media print { nav { display:none; } .wrap { display:block; } main { padding: 0; } h2 { page-break-before: auto; } a { color: inherit; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav>
+    <div class="brand">{{ brand }}</div>
+    {% for h in toc %}<a href="#{{ h.id }}">{{ h.text }}</a>{% endfor %}
+  </nav>
+  <main>
+    <div class="meta">Brand Growth Audit · {{ audit_id }} · generated {{ generated }} · agency-growth {{ version }}</div>
+    {{ body }}
+  </main>
+</div>
+</body>
+</html>

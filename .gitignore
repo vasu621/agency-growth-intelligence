@@ -1,0 +1,15 @@
+outputs/*
+!outputs/.gitkeep
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.ruff_cache/
+dist/
+build/
+*.egg-info/
+.env
+
+# login sessions never belong in the repo
+sessions/
+*session*.json

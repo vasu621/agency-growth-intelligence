@@ -1,0 +1,7 @@
+{
+  "name": "agency-growth",
+  "version": "0.4.0",
+  "description": "/brand-growth-audit <url>: evidence-based brand growth audit. Researches the brand, 10-20 comparable brands, their Instagram/Meta/Google/YouTube/influencer activity, reverse-engineers how they got their social growth spikes, scores 15 growth levers and writes a 30/60/90-day plan (Markdown, HTML, Excel).",
+  "author": { "name": "Agency Growth Intelligence" },
+  "keywords": ["marketing", "growth", "competitor-research", "instagram", "meta-ads", "influencers"]
+}

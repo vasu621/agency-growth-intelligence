@@ -1,0 +1,28 @@
+{
+ "channel": "Lumen Jewels",
+ "channel_follower_count": 12000,
+ "entries": [
+  {
+   "id": "v1",
+   "title": "Festive lookbook",
+   "url": "https://www.youtube.com/watch?v=v1",
+   "view_count": 5000,
+   "duration": 420,
+   "upload_date": "20261101"
+  },
+  {
+   "id": "v2",
+   "title": "Ring care",
+   "url": "https://www.youtube.com/watch?v=v2",
+   "view_count": 1500,
+   "duration": 300
+  },
+  {
+   "id": "s1",
+   "title": "Ring in 10s",
+   "url": "https://www.youtube.com/shorts/s1",
+   "view_count": 40000,
+   "duration": 15
+  }
+ ]
+}

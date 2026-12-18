@@ -1,0 +1,33 @@
+{
+ "total": "1,240",
+ "cards": [
+  {
+   "text": "Active\nLibrary ID: 111\nStarted running on 3 Sep 2026\nPlatforms\nLumen Jewels\nSponsored\nOur bestselling ring is back. Shop the drop!\nLUMEN.IN\nShop now",
+   "has_video": true,
+   "img_count": 1,
+   "links": [
+    "https://l.facebook.com/l.php?u=https%3A%2F%2Flumen.in%2Fproducts%2Fring-1&h=x"
+   ]
+  },
+  {
+   "text": "Active\nLibrary ID: 222\nStarted running on 1 Dec 2026\nLumen Jewels\nSponsored\nNew festive edit\nLearn more",
+   "has_video": false,
+   "img_count": 5,
+   "links": []
+  },
+  {
+   "text": "Inactive\nLibrary ID: 333\n2 Jan 2026 - 20 Mar 2026\nLumen Jewels\nSponsored\nOld offer\nShop Now",
+   "has_video": false,
+   "img_count": 1,
+   "links": [
+    "https://lumen.in/sale"
+   ]
+  },
+  {
+   "text": "Active\nLibrary ID: 444\nStarted running on Oct 5, 2026\n3 ads use this creative and text\nLumen Jewels\nSponsored\nCreator Riya styles 3 looks\nShop now",
+   "has_video": true,
+   "img_count": 1,
+   "links": []
+  }
+ ]
+}
