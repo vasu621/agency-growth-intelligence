@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.4.2 (2026-12-18)
+- Up-to-date plugin and marketplace descriptions (0-10 scores, At a glance page, B2B support).
+
 ## 0.4.1 (2026-12-18)
 - Final chat reply: send the HTML, Excel and Markdown reports into the chat when a SendUserFile tool is
   available (cloud and desktop chat, Claude Code with remote follow), not only their paths.
