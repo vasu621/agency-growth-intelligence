@@ -179,6 +179,8 @@ paste `AUDIT_DIR/00-at-a-glance.md` into the chat **as it is** (do not re-score 
 3. Things only the client can confirm (prices, SLA, client names, partner status), one line.
 4. Paths to `FINAL-brand-growth-audit.html` (opens with the same "At a glance" page), `.xlsx` (first tab
    "At a glance", second tab "What to change" with every action), `.md` and the audit folder.
+5. If a SendUserFile tool is available, also send `FINAL-brand-growth-audit.html`, `.xlsx` and `.md` with it, so
+   the user gets the reports in the chat even where they cannot open the audit folder (cloud or desktop chat).
 The page contains: the overall score /10, scores by topic /10 with the best fitting competitor and the gap, the
 top 15 actions (exact wording, week), and what worked for brands like the client's (engine, proof, why, lesson).
 

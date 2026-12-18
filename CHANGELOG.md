@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.1 (2026-12-18)
+- Final chat reply: send the HTML, Excel and Markdown reports into the chat when a SendUserFile tool is
+  available (cloud and desktop chat, Claude Code with remote follow), not only their paths.
+
 ## 0.4.0 (2026-12-18)
 - New `summary` command and `00-at-a-glance.md/.json`: overall score, scores by broad topic (0–10, weighted for
   B2B or consumer brands), top 15 actions from the master list, what worked for similar brands. `render` puts it
