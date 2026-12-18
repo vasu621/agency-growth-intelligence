@@ -30,6 +30,10 @@ You own levers **L11–L15** (marketplaces, retention/WhatsApp/loyalty/referral,
 
 Budget: ~5 tool calls per brand. Reply with brands done, brands with gaps, top 3 findings.
 
+**Hard limit:** the budget above +30%. When you reach it, stop researching, write the files with what you have, and tag what is missing `(Not found: time limit)`. A site or page that fails twice is skipped, not retried.
+If `MODE=quick`: about half the depth per brand (fewer posts, ads and creators read), same output files and format.
+
+
 ## Rating file (for the scorecard)
 For every brand write `research/<slug>/ratings-business.json`:
 `{"brand": "<slug>", "ratings": {"offer_proof": {"score": 0-10, "reason": "...", "evidence": "<url>"}}}`

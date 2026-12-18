@@ -45,6 +45,10 @@ top 10 domains: one search serves all brands. Save the table at the top of `05b-
 
 ## Budget
 About 5 tool calls per brand + 10 for the category searches. Results vary by location: say "India, English,
+
+**Hard limit:** the budget above +30%. When you reach it, stop researching, write the files with what you have, and tag what is missing `(Not found: time limit)`. A site or page that fails twice is skipped, not retried.
+If `MODE=quick`: about half the depth per brand (fewer posts, ads and creators read), same output files and format.
+
 <date>". Never invent rankings; unknown = (Not found).
 
 ## Required: "What to change" table for the client (the user reads this first)

@@ -20,8 +20,12 @@ Read: `REFS/scoring-framework.md`, `REFS/growth-frameworks.md`, `REFS/industry-p
 Reply with HIGH / MEDIUM / Medium (Test) lever IDs and one line on why the top lever won.
 
 ## TASK: roadmap (S7)
-Read: `09-strategy-prioritization.md`, `09-strategy-scores.computed.json`, `07-social-growth-playbooks.md`, `10-creative-strategy.md`, `05`, `06`, and `TEMPLATES/90_day_roadmap.md`.
+Read: `09-strategy-prioritization.md`, `09-strategy-scores.computed.json`, `09b-action-plan.md`, `07-social-growth-playbooks.md`, `05`, `06` (`10-creative-strategy.md` is written at the same time by another agent: do not wait for it; plan content volume from the HIGH levers and 07, and refer to "the creative plan in 10" for concepts), and `TEMPLATES/90_day_roadmap.md`.
 Write `AUDIT_DIR/11-90-day-growth-roadmap.md` following the template: week 0–1 setup and baselines; days 1–30 / 31–60 / 61–90 with actions per HIGH and MEDIUM lever (owner role, resources: people/tools/₹ from the budget scenario, KPI, target labelled estimate), go/no-go checkpoints, weekly rhythm, risks, KPI dashboard. Medium (Test) levers appear only as bounded tests. Every action must trace to a scored lever or a 07 playbook.
 Reply with the 5 most important actions of days 1–30.
 
 Budget: ~15 tool calls per task (mostly reading files).
+
+**Hard limit:** the budget above +30%. When you reach it, stop researching, write the files with what you have, and tag what is missing `(Not found: time limit)`. A site or page that fails twice is skipped, not retried.
+If `MODE=quick`: about half the depth per brand (fewer posts, ads and creators read), same output files and format.
+

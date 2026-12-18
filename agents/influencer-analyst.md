@@ -26,6 +26,10 @@ You own levers **L01–L03** and the client's creator shortlist.
 
 Budget: ~60 tool calls. Reply with brands done, shortlist size, 3 key findings.
 
+**Hard limit:** the budget above +30%. When you reach it, stop researching, write the files with what you have, and tag what is missing `(Not found: time limit)`. A site or page that fails twice is skipped, not retried.
+If `MODE=quick`: about half the depth per brand (fewer posts, ads and creators read), same output files and format.
+
+
 ## Required: "What to change" table for the client (the user reads this first)
 End your stage file with `## What to change for the client`, a table with one row per element below:
 

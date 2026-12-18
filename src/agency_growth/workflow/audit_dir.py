@@ -23,7 +23,7 @@ def find_open_audit(brand_dir: Path) -> Path | None:
 
 
 def init_audit(url: str, context: str = "", new: bool = False, competitors: int | None = None,
-               country: str | None = None, root: Path | None = None) -> dict:
+               country: str | None = None, root: Path | None = None, quick: bool = False) -> dict:
     url = normalize_url(url)
     cfg = research_config()
     slug = brand_slug_from_url(url)
@@ -45,12 +45,14 @@ def init_audit(url: str, context: str = "", new: bool = False, competitors: int 
             audit_dir = brand_dir / f"{audit_id}-{n}"
             n += 1
         (audit_dir / "research" / "_client").mkdir(parents=True)
-        count = competitors or cfg.competitors["default_count"]
+        mode = "quick" if quick else "full"
+        count = competitors or cfg.competitors["quick_count" if quick else "default_count"]
         count = max(cfg.competitors["min_count"], min(cfg.competitors["max_count"], count))
         meta = AuditMeta(
             brand_url=url, brand_slug=slug, audit_id=audit_dir.name, context=context,
             created_at=now.replace(microsecond=0), plugin_version=__version__,
             country=(country or cfg.market["default_country"]).upper(), competitor_count=count,
+            mode=mode, deep_dive_count=cfg.competitors["quick_deep_dive_count" if quick else "deep_dive_count"],
         ).model_dump(mode="json")
         (audit_dir / "audit.json").write_text(json.dumps(meta, indent=2), encoding="utf-8")
     return {

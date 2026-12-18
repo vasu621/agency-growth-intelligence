@@ -83,7 +83,7 @@ def render_html(md_text: str, brand: str, audit_id: str, base_dir: Path | None =
             t.attrSet("id", hid)
             toc.append({"id": hid, "text": re.sub(r"[*_`]", "", text)})
     body = _embed_images(_swatches(_tags(md.renderer.render(tokens, md.options, {}))), base_dir)
-    env = Environment(loader=FileSystemLoader(TEMPLATES), autoescape=select_autoescape(["html"]))
+    env = Environment(loader=FileSystemLoader(TEMPLATES), autoescape=select_autoescape(["html", "j2"]))
     tpl = env.get_template("report.html.j2")
     from markupsafe import Markup
     title_m = re.search(r"^#\s+(.+)$", md_text, re.M)

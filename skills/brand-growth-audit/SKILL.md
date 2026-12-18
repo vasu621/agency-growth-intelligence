@@ -31,8 +31,8 @@ Accept the brand website URL and optional context.
 
 3. Research its market and identify relevant competitors.
 
-4. Find 10-20 relevant brands where sufficient evidence
-   is available. Include direct and indirect competitors
+4. Find 8 relevant brands (5 in a quick audit, more only if
+   the user asks) where sufficient evidence is available. Include direct and indirect competitors
    and successful international examples.
 
 5. Research each competitor's:
@@ -121,9 +121,15 @@ market, number of competitors, notes). If no URL was given, ask for it and stop.
    show the error and stop. If `browser` says "not installed", run `AG setup --browser` once (about 150 MB, a few
    minutes; tell the user): screenshots, fonts, colours and mobile speed need it. If that fails, continue; the
    brand-experience-analyst then works from Firecrawl or Claude in Chrome screenshots.
-4. `AG init "<URL>" --context "<CONTEXT>"` (+ `--competitors N` if the context names a number). Read the JSON:
-   `audit_dir` → `AUDIT_DIR`, `next_stage`, `meta.country` → `COUNTRY`. If `resumed` is true, say so and **start at
-   `next_stage`**, skipping finished stages.
+4. `AG init "<URL>" --context "<CONTEXT>"` (+ `--competitors N` if the context names a number; + `--quick` if the
+   arguments contain `--quick` or the context asks for a quick audit: 5 brands, 2 deep dives, about 25–35 minutes;
+   the default full audit is 8 brands and 3 deep dives, about 45–55 minutes). Read the JSON: `audit_dir` →
+   `AUDIT_DIR`, `next_stage`, `meta.country` → `COUNTRY`, `meta.mode` → `MODE`. If `resumed` is true, say so and
+   **start at `next_stage`**, skipping finished stages. Tell the user the mode and the expected time once.
+
+**Speed rules (they decide most of the run time):** launch independent agents in the same message; start the
+next stage as soon as its inputs exist instead of waiting for unrelated agents; never re-run a finished agent to
+"improve" its file; a site or page that does not answer after one retry is recorded as "Not found" and skipped.
 
 ## Launching subagents
 Launch each agent with the Agent tool, `subagent_type: "agency-growth:<name>"`. If that type is unknown, use
@@ -146,21 +152,21 @@ user a one-line progress update.
 |---|---|
 | S1 | Agent `brand-researcher` → `01-brand-profile.md` (client first: website, look & feel via `brand-identity`, SEO via `seo`, Instagram, Facebook, ads, other presences in `research/_client/presence-extra.json`). |
 | S1b | `AG meta-insights "AUDIT_DIR/research/_client"`, then `AG where-you-stand "AUDIT_DIR"` → `01b-where-you-stand.md` with the client's facts (every channel with size and activity, fonts, colours, mobile speed, SEO, Instagram, Facebook, ads, YouTube). Read it and `01`, then replace the placeholder under `## First read` with 3–5 lines: strongest channel, weakest, missing, first impression of the look & feel (keep tags). Tell the user those lines before going on. |
-| S2 | Agent `market-researcher` with `COMPETITOR_COUNT=<meta.competitor_count>` → `02-market-research.md`, `competitors.json`. Then `AG validate "AUDIT_DIR"`; if competitors.json has errors, send them back to the agent. |
-| S2b | `AG scan-competitors "AUDIT_DIR"` = website crawl + SEO check + look & feel (screenshots, fonts, colours, mobile speed) for every brand (about 1–2 minutes per brand; blocked sites are fine, analysts fall back to Firecrawl / WebFetch). If it exits 3 (no browser), run `AG setup --browser` once and repeat; if that fails, continue (`--no-identity`) and let `brand-experience-analyst` use screenshots from Firecrawl or Claude in Chrome. |
-| S3 | Read `competitors.json`. `BRANDS` = all competitor slugs + `_client`; `DEEP_DIVE` = its `deep_dive` list. Launch **in one message, in parallel** (6 agents): `competitor-analyst`, `social-media-analyst` (+ `DEEP_DIVE=`), `performance-analyst`, `influencer-analyst`, `brand-experience-analyst`, `search-analyst`, each with `BRANDS=`. |
-| S3 check | `AG validate "AUDIT_DIR"`. Its `missing_by_owner` lists, per agent, the brands and files still missing (`scan-competitors` entries: rerun `AG scan-competitors "AUDIT_DIR"`). For each analyst listed there, or whose stage file (03/04/05/06/04b/05b) is missing, relaunch only that analyst with `BRANDS=<missing slugs>` and the line "Then rewrite the stage summary file covering all brands." Fix-loop at most twice; then continue and let the evidence check report gaps. |
-| S3c | `AG meta-insights "AUDIT_DIR"` → `research/<slug>/meta-insights.md` for every brand (Instagram + Facebook audiences, organic cadence, Meta ads by platform, creator partnership ads). Then `AG presence "AUDIT_DIR"` → `03b-presence-map.md` (every brand × every channel) and `AG scorecard "AUDIT_DIR"` → `08b-channel-scorecard.md/.json` (0–10 per channel, best brand per channel, client gaps). |
-| S3b | Agent `growth-pattern-analyst` with `DEEP_DIVE=` → `research/<slug>/growth-story.md`, `07-social-growth-playbooks.md`, and `07b-growth-engines.md/.json` (for **every** brand: its main growth engine, e.g. SEO-led, reels-led, creator-led, ads-led, marketplace-led, with evidence and why it worked). `AG validate "AUDIT_DIR"`; send errors in `07b-growth-engines.json` back to the agent. |
-| S4 | `AG matrix "AUDIT_DIR"` → `08-competitor-matrix.md/.json`. |
-| S5 | Agent `growth-director` with `TASK: score` → `09-strategy-scores.json`, then it runs `AG score` → `09-strategy-prioritization.md`. If the file is missing afterwards, run `AG score "AUDIT_DIR"` yourself and fix errors with the agent. Then `AG scorecard "AUDIT_DIR"` again (now the gaps are ranked by lever fit). |
-| S6 | Agent `creative-strategist` → `10-creative-strategy.md`. |
-| S7 | Agent `growth-director` with `TASK: roadmap` → `09b-action-plan.md` (Start / Do more / Fix / Keep / Stop) and `11-90-day-growth-roadmap.md`. |
-| S8 | Agent `evidence-auditor` → `12-evidence-check.md` with a `## Manual verification` section. |
-| S9 | You write `AUDIT_DIR/FINAL-brand-growth-audit.md` (below), then `AG render "AUDIT_DIR"` → `.html` + `.xlsx` (it builds `00-at-a-glance.md`, puts it at the top of the report and the first Excel tab, and reruns the check). If it reports missing sections, add them and render again. |
+| S2 | Agent `market-researcher` with `COMPETITOR_COUNT=<meta.competitor_count>`, `DEEP_DIVE_COUNT=<meta.deep_dive_count>`, `MODE=<meta.mode>` → `02-market-research.md`, `competitors.json`. Then `AG validate "AUDIT_DIR"` and `AG check-sites "AUDIT_DIR"` (one visit per site, ~20 s). If `to_fix` lists brands (site does not open, parked or wrong domain, other brand), check each with one WebSearch / Firecrawl call and correct the `url` in competitors.json yourself (or replace the brand if it has no real site); rerun both commands. Do this **before** S2b: a wrong domain wastes the scan and six analysts. |
+| S2b + S3 | **Run these together.** Read `competitors.json`: `BRANDS` = all competitor slugs + `_client`; `DEEP_DIVE` = its `deep_dive` list. In **one message**: start `AG scan-competitors "AUDIT_DIR"` with the Bash tool **in the background** (`run_in_background: true`; if your Bash tool has no background mode, run it first and wait), and launch 4 agents in parallel that do not need the scan: `competitor-analyst`, `social-media-analyst` (+ `DEEP_DIVE=`), `performance-analyst`, `influencer-analyst`, each with `BRANDS=` and `MODE=`. The scan = website crawl + SEO check + look & feel (screenshots, fonts, colours, mobile speed), 3 browsers at a time (about 4–6 minutes for 9 sites; blocked sites are fine, analysts fall back to Firecrawl / WebFetch). **When the scan finishes**, launch `brand-experience-analyst` and `search-analyst` (each with `BRANDS=`, `MODE=`). If the scan exits 3 (no browser), run `AG setup --browser` once and rerun it; if that fails, rerun with `--no-identity` and let `brand-experience-analyst` use Firecrawl or Claude in Chrome screenshots. |
+| S3b (early) | **As soon as `social-media-analyst` and `performance-analyst` have both finished** (do not wait for the other four): `AG meta-insights "AUDIT_DIR"` → `research/<slug>/meta-insights.md` for every brand, then launch `growth-pattern-analyst` with `DEEP_DIVE=` and `MODE=` → `research/<slug>/growth-story.md`, `07-social-growth-playbooks.md`, `07b-growth-engines.md/.json` (for **every** brand: its main growth engine, with evidence and why it worked). When it is done, `AG validate "AUDIT_DIR"`; send errors in `07b-growth-engines.json` back to the agent. |
+| S3 check | When all six analysts are done: `AG validate "AUDIT_DIR"`. Its `missing_by_owner` lists, per agent, the brands and files still missing (`scan-competitors` entries: rerun `AG scan-competitors "AUDIT_DIR"`). For each analyst listed there, or whose stage file (03/04/05/06/04b/05b) is missing, relaunch only that analyst with `BRANDS=<missing slugs>` and the line "Then rewrite the stage summary file covering all brands." Fix-loop at most once; then continue and let the evidence check report gaps. |
+| S3c | `AG meta-insights "AUDIT_DIR"` again (cheap; picks up late files), `AG presence "AUDIT_DIR"` → `03b-presence-map.md` (every brand × every channel) and `AG scorecard "AUDIT_DIR"` → `08b-channel-scorecard.md/.json` (0–10 per channel, best brand per channel, client gaps). |
+| S4 | When S3b is also done: `AG matrix "AUDIT_DIR"` → `08-competitor-matrix.md/.json`. |
+| S5 | Agent `growth-director` with `TASK: score` → `09-strategy-scores.json`, `AG score` → `09-strategy-prioritization.md`, and `09b-action-plan.md` (Start / Do more / Fix / Keep / Stop + master list). If 09 is missing afterwards, run `AG score "AUDIT_DIR"` yourself and fix errors with the agent. Then `AG scorecard "AUDIT_DIR"` again (now the gaps are ranked by lever fit). |
+| S6 + S7 + S8 | **Launch three agents in one message, in parallel:** `creative-strategist` → `10-creative-strategy.md`; `growth-director` with `TASK: roadmap` → `11-90-day-growth-roadmap.md` (it plans production volume from 09 and 07; it does not wait for 10); `evidence-auditor` with `SCOPE: research` → `12-evidence-check.md` (checks 01–09b). When all three are done, run `AG check "AUDIT_DIR"` yourself (it keeps the auditor's manual section) and read the new 10 and 11 once for untagged competitor claims or numbers without "(estimate)"; fix those lines directly. No second auditor run. |
+| S9 | `AG draft-report "AUDIT_DIR"` → `FINAL-brand-growth-audit.md` with every heading, the header line and all data tables already filled in by Python. You only replace each `<!-- WRITE: ... -->` marker with the text it asks for (see below), and fix the brand name in the title if needed. Then `AG render "AUDIT_DIR"` → `.html`, `.xlsx` and `DASHBOARD.html` (it builds `00-at-a-glance.md`, puts it at the top of the report, the first Excel tab and the dashboard, and reruns the check). If `unwritten_parts` > 0 or it reports missing sections, fix them and render again. |
 
 ## S9 Final report
-Follow `TEMPLATES/final_report.md` section by section (keep its headings). Build it from the stage files; summarise
+`AG draft-report` has already written every heading and pasted the data tables (presence, scorecard, screenshots,
+"What to change" tables, competitor list, matrix, growth engines, master list, scoring, budget, KPIs, evidence totals,
+appendix). Do not retype or re-sort those tables. Replace each `<!-- WRITE: ... -->` marker using
+`TEMPLATES/final_report.md` for what that section needs, reading only the stage file the marker names; summarise
 and link, do not paste whole files. Carry evidence tags over unchanged. Use `09-strategy-prioritization.md` for scores
 and budget tables, `08-competitor-matrix.md` for the matrix (read it with `TEMPLATES/competitor_matrix.md`),
 `07-social-growth-playbooks.md` for section 7, `11-90-day-growth-roadmap.md` for the roadmap. New in v4:
@@ -177,9 +183,10 @@ paste `AUDIT_DIR/00-at-a-glance.md` into the chat **as it is** (do not re-score 
 1. One sentence on top: the most important thing to do in the next 90 days and why.
 2. The evidence verdict and the weakest assumption (from `12-evidence-check.md`), one line each.
 3. Things only the client can confirm (prices, SLA, client names, partner status), one line.
-4. Paths to `FINAL-brand-growth-audit.html` (opens with the same "At a glance" page), `.xlsx` (first tab
+4. Path to `DASHBOARD.html` first (one page, plain words: scores, what to do first, what worked for similar
+   brands, where the brand shows up, 90-day plan, budget, things to confirm), then `FINAL-brand-growth-audit.html` (opens with the same "At a glance" page), `.xlsx` (first tab
    "At a glance", second tab "What to change" with every action), `.md` and the audit folder.
-5. If a SendUserFile tool is available, also send `FINAL-brand-growth-audit.html`, `.xlsx` and `.md` with it, so
+5. If a SendUserFile tool is available, also send `DASHBOARD.html`, `FINAL-brand-growth-audit.html`, `.xlsx` and `.md` with it, so
    the user gets the reports in the chat even where they cannot open the audit folder (cloud or desktop chat).
 The page contains: the overall score /10, scores by topic /10 with the best fitting competitor and the gap, the
 top 15 actions (exact wording, week), and what worked for brands like the client's (engine, proof, why, lesson).

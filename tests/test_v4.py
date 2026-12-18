@@ -433,3 +433,71 @@ def test_at_a_glance(tmp_path):
     final = inject("# T\n\nintro\n\n## 1. Executive summary\nx\n", md)
     again = inject(final, md)
     assert final == again and final.index("## At a glance") < final.index("## 1. Executive summary")
+
+
+# ---- 0.5: speed changes (quick mode, site check, Python report draft) ----
+
+def test_init_quick_and_default_counts(tmp_path):
+    from agency_growth.workflow.audit_dir import init_audit
+
+    full = init_audit("https://example.com", root=tmp_path, new=True)["meta"]
+    quick = init_audit("https://example.org", root=tmp_path, new=True, quick=True)["meta"]
+    assert (full["mode"], full["competitor_count"], full["deep_dive_count"]) == ("full", 8, 3)
+    assert (quick["mode"], quick["competitor_count"], quick["deep_dive_count"]) == ("quick", 5, 2)
+
+
+def test_check_site_flags_parked_and_dead_domains():
+    import httpx
+
+    from agency_growth.research.site_check import check_site
+
+    pages = {
+        "good.in": (200, "<html><title>Acme Tools</title><body>" + "Acme Tools makes drills. " * 40 + "</body></html>"),
+        "parked.com": (200, "<html><title>parked.com</title><body>This domain is for sale. Buy this domain.</body></html>"),
+        "forbidden.com": (403, "<html><head><title>403 Forbidden</title></head><body>403 Forbidden</body></html>"),
+        "cf.com": (403, "<html><title>Just a moment</title><body>challenge-platform cf-chl</body></html>"),
+    }
+
+    def handler(req):
+        if req.url.host == "dead.in":
+            raise httpx.ConnectError("getaddrinfo failed")
+        code, body = pages[req.url.host]
+        return httpx.Response(code, text=body, headers={"content-type": "text/html"})
+
+    c = httpx.Client(transport=httpx.MockTransport(handler), follow_redirects=True)
+    assert check_site("https://good.in", "Acme Tools", client=c)["ok"]
+    assert not check_site("https://parked.com", "Acme", client=c)["ok"]
+    assert not check_site("https://forbidden.com", "Acme", client=c)["ok"]
+    assert not check_site("https://dead.in", "Acme", client=c)["ok"]
+    cf = check_site("https://cf.com", "Acme", client=c)
+    assert cf["ok"] and "bot protection" in cf["problem"]
+    assert not check_site("https://good.in", "Zebra Paints", client=c)["ok"]      # brand name not on the page
+
+
+def test_draft_report_fills_tables_and_marks_writing(tmp_path):
+    import json
+
+    from agency_growth.config import research_config
+    from agency_growth.reporting.draft import MARK, run_draft
+
+    a = tmp_path
+    (a / "research" / "_client").mkdir(parents=True)
+    (a / "audit.json").write_text(json.dumps({"audit_id": "x1", "brand_url": "https://acme.in", "brand_slug": "acme"}))
+    (a / "competitors.json").write_text(json.dumps({"competitors": [
+        {"slug": "beta", "name": "Beta", "url": "https://beta.in", "group": "direct", "growth_signal": "2x (Reported: u)"}]}))
+    (a / "research" / "_client" / "presence.json").write_text(json.dumps({"items": [
+        {"channel": "instagram", "present": "yes", "size": "1k", "activity": "weekly", "evidence": "https://ig"},
+        {"channel": "youtube", "present": "no"}]}))
+    (a / "08b-channel-scorecard.json").write_text(json.dumps({"brands": [{"slug": "_client", "name": "Client"},
+        {"slug": "beta", "name": "Beta"}], "rows": [{"id": "seo", "name": "SEO", "client": 2, "best": "beta",
+                                                     "best_score": 8, "gap": 6, "cells": {}}]}))
+    (a / "09b-action-plan.md").write_text("# 09b\n## Master list: everything to change\n| # | Area |\n|---|---|\n| 1 | SEO |\n")
+    (a / "12-evidence-check.md").write_text("# Evidence check\n**Verdict: Ready with caveats**\n")
+    res = run_draft(a)
+    text = (a / "FINAL-brand-growth-audit.md").read_text(encoding="utf-8")
+    assert res["created"] and res["to_write"] == text.count(MARK) > 10
+    for sec in research_config().final_report_sections:
+        assert sec.lower() in text.lower(), sec
+    assert "| instagram | yes | 1k |" in text and "Not present: youtube" in text
+    assert "| SEO | 2 | Beta (8) | 6 |" in text and "| 1 | SEO |" in text and "Ready with caveats" in text
+    assert not run_draft(a)["created"]                                   # never overwrites the orchestrator's text

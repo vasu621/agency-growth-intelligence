@@ -4,14 +4,18 @@ A Claude Code plugin for social, performance and AI content agencies. Type one c
 a researched, evidence-tagged growth audit:
 
 ```
-/brand-growth-audit https://brandwebsite.com sales, ₹3L/month, India, 12 competitors
+/brand-growth-audit https://brandwebsite.com sales, ₹3L/month, India
+/brand-growth-audit https://brandwebsite.com --quick
 ```
+
+A full audit compares 8 brands and takes about 45–55 minutes; `--quick` compares 5 and takes about 25–35
+minutes. Stages that do not depend on each other run at the same time.
 
 It starts with **your brand**: website look & feel (screenshots, fonts, colours, mobile speed), SEO and Google
 presence, Instagram, Facebook, Meta and Google ads, YouTube, marketplaces, quick commerce and every other place the
-brand exists. Then it does the same for 10–20 comparable brands, finds **what worked for each one and why**
+brand exists. Then it does the same for 8 comparable brands (5 with `--quick`), finds **what worked for each one and why**
 (SEO-led, reels-led, creator-led, ads-led, marketplace-led...), **reverse-engineers how the fastest growers got their
-social growth spike**, scores every channel 0–5 against the best brand, scores 17 growth levers HIGH / MEDIUM / LOW,
+social growth spike**, scores every channel 0–10 against the best brand, scores 17 growth levers HIGH / MEDIUM / LOW,
 splits the budget and ends with what to **Start / Do more / Fix / Keep / Stop** and a 30/60/90-day plan. Output: Markdown + HTML report + Excel workbook in
 `./outputs/<brand>/<audit-id>/` of the folder where you started Claude Code.
 
@@ -49,20 +53,21 @@ of Chrome.
 |---|---|
 | `01-brand-profile.md` | products, price band, audience, funnel, marketing stack, current social/ads, look & feel, SEO snapshot |
 | `01b-where-you-stand.md` | the client's presence on every channel and first read of strong / weak / missing |
-| `02-market-research.md`, `competitors.json` | market, 10–20 comparable brands with growth signals, deep-dive picks |
+| `02-market-research.md`, `competitors.json` | market, 8 comparable brands (5 quick) with growth signals, deep-dive picks; every site checked live |
 | `03`–`06` | competitor business, social media, performance marketing, influencers (+ 20–30 creator shortlist) |
 | `03b-presence-map.md` | every brand × every channel (website, Google, social, ads, marketplaces, quick commerce, apps, stores) |
 | `04b-brand-and-website.md` | look & feel and website experience compared, with screenshots, fonts and palettes |
 | `05b-search-and-seo.md` | who comes first on Google and why, on-page SEO, blogs, reviews and ratings |
-| `07-social-growth-playbooks.md` | how 3–5 comparable brands got their social spike, and 3 replicable playbooks |
+| `07-social-growth-playbooks.md` | how 3 comparable brands (2 quick) got their social spike, and 3 replicable playbooks |
 | `07b-growth-engines.md` | for every brand: its main growth engine, the evidence, why it worked, and whether it fits you |
-| `08b-channel-scorecard.md` | 16 channels scored 0–5 per brand, best brand per channel, your gaps ranked |
+| `08b-channel-scorecard.md` | 18 channels scored 0–10 per brand, best brand per channel, your gaps ranked |
 | `08-competitor-matrix.md` | brand × 17 levers matrix with an evidence index |
 | `09-strategy-prioritization.md` | fit scores, HIGH/MEDIUM/LOW, budget scenarios (₹1L / ₹3L / ₹10L / yours) |
 | `09b-action-plan.md` | Start / Do more / Fix / Keep / Stop, each with score, reason, steps, budget and KPI |
 | `10-creative-strategy.md` | pillars, shoot vs UGC vs AI (Higgsfield) split, 10 concepts, prompts, test plan |
 | `11-90-day-growth-roadmap.md` | 30/60/90-day plan with owners, resources, KPIs, checkpoints |
 | `12-evidence-check.md` | verified vs inferred, manual re-verification of key claims |
+| `DASHBOARD.html` | **start here**: one page in plain words: your score, how you compare, what to do first, what worked for similar brands, where you show up, keep / stop, 90-day plan, budget, what to confirm |
 | `00-at-a-glance.md / .json` | one page: overall score /10, scores by topic /10 vs the best fitting competitor, top 15 actions, what worked for similar brands (also shown in Claude's chat reply) |
 | `FINAL-brand-growth-audit.html / .md / .xlsx` | the client-ready report and workbook (live budget and score formulas) | Opens with the same "At a glance" page; Excel tabs 1–2 are "At a glance" and "What to change". |
 | `research/<brand>/meta-insights.md` | Instagram + Facebook in one view: followers on each, posting, engagement, Meta ads by platform (FB+IG / IG-only / FB-only), formats, creator partnership ads |

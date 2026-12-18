@@ -13,7 +13,9 @@ class AuditMeta(Model):
     created_at: datetime
     plugin_version: str
     country: str = "IN"
-    competitor_count: int = 12
+    competitor_count: int = 8
+    mode: str = "full"            # full | quick
+    deep_dive_count: int = 3
 
 
 class StageStatus(Model):

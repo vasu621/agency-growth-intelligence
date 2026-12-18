@@ -2,7 +2,8 @@
 # Edit values here; the Python tools and the agents read this file.
 
 competitors:
-  default_count: 12        # comparable brands to research
+  default_count: 8         # comparable brands to research (full audit)
+  quick_count: 5           # --quick
   min_count: 4
   max_count: 20
   # rough mix of the competitor list (market-researcher aims for it)
@@ -10,7 +11,8 @@ competitors:
     direct: 0.5            # same category, same price band, same market
     aspirational: 0.3      # bigger brands in the category that grew fast (incl. international)
     adjacent: 0.2          # different category, same audience or same growth model
-  deep_dive_count: 4       # brands whose social growth spike is reverse-engineered (S3b)
+  deep_dive_count: 3       # brands whose social growth spike is reverse-engineered (S3b)
+  quick_deep_dive_count: 2
 
 market:
   default_country: IN      # ISO code used for Ad Library / Ads Transparency
@@ -22,6 +24,7 @@ crawl:
   rate_limit_seconds: 1.0  # minimum gap between requests to the same domain
   timeout_seconds: 20
   max_concurrent_sites: 4
+  max_concurrent_browsers: 3   # look & feel scans at the same time (each ~1 min); mobile speed is measured per page
   respect_robots_txt: true
   user_agent: "Mozilla/5.0 (compatible; AgencyGrowthAudit/0.1; public marketing research)"
 
@@ -96,15 +99,15 @@ stages:
   - id: S5
     name: Strategy scoring
     owner: growth-director
-    files: [09-strategy-scores.json, 09-strategy-prioritization.md]
+    files: [09-strategy-scores.json, 09-strategy-prioritization.md, 09b-action-plan.md]
   - id: S6
     name: Creative strategy
     owner: creative-strategist
     files: [10-creative-strategy.md]
   - id: S7
-    name: Action plan and 30/60/90-day roadmap
+    name: 30/60/90-day roadmap (runs with S6 and S8)
     owner: growth-director
-    files: [09b-action-plan.md, 11-90-day-growth-roadmap.md]
+    files: [11-90-day-growth-roadmap.md]
   - id: S8
     name: Evidence check
     owner: evidence-auditor

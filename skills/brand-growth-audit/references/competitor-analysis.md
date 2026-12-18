@@ -6,7 +6,7 @@ Also read: research-methodology.md (tags, budgets), industry-playbooks.md (seed 
 
 ---
 
-## 1. Picking 10–20 comparables (market-researcher)
+## 1. Picking the comparables (8 by default, 5 quick; market-researcher)
 
 Default 12 (min 4, max 20; the user's context may set the number). Target mix from `research_config.yaml`:
 

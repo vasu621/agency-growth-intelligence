@@ -129,11 +129,12 @@ def setup(browser_: bool = typer.Option(False, "--browser", help="Install Playwr
 def init(url: str, context: str = typer.Option("", help="Business context: goal, budget, market..."),
          competitors: Optional[int] = typer.Option(None, help="Number of comparable brands (4-20)."),
          country: Optional[str] = typer.Option(None, help="ISO country code, default from config (IN)."),
-         new: bool = typer.Option(False, "--new", help="Start a fresh audit instead of resuming.")):
+         new: bool = typer.Option(False, "--new", help="Start a fresh audit instead of resuming."),
+         quick: bool = typer.Option(False, "--quick", help="Quick audit: fewer brands and deep dives (~25-35 min).")):
     """Create or resume outputs/<brand-slug>/<audit-id>/."""
     from agency_growth.workflow.audit_dir import init_audit
 
-    emit({"ok": True, **init_audit(url, context=context, new=new, competitors=competitors, country=country)})
+    emit({"ok": True, **init_audit(url, context=context, new=new, competitors=competitors, country=country, quick=quick)})
 
 
 @app.command()
@@ -236,7 +237,7 @@ def scan_competitors(audit_dir: str, force: bool = typer.Option(False, help="Red
     brands = [(c.slug, c.url) for c in load_competitors(d).competitors]
     if client:
         brands.insert(0, ("_client", meta.get("brand_url")))
-    browser_lock = threading.Lock()
+    browser_slots = threading.Semaphore(int(research_config().crawl.get("max_concurrent_browsers", 3)))
 
     def ok_file(f: Path) -> bool:  # done unless missing or saved as a failure (then a rerun retries it)
         try:
@@ -264,7 +265,7 @@ def scan_competitors(audit_dir: str, force: bool = typer.Option(False, help="Red
                 else:
                     errs["seo"] = rep.error
             if identity and (force or not ok_file(out / "brand-identity.json")):
-                with browser_lock:
+                with browser_slots:
                     log(f"brand-identity {slug}")
                     bi = fetch_brand_identity(url, slug, out)
                 _write(bi, str(out / "brand-identity.json"))
@@ -280,6 +281,28 @@ def scan_competitors(audit_dir: str, force: bool = typer.Option(False, help="Red
     with ThreadPoolExecutor(max_workers=workers) as ex:
         results = list(ex.map(one, brands))
     emit({"ok": True, "done": {s: x for s, x, _ in results if x}, "failed": {s: e for s, _, e in results if e}})
+
+
+@app.command("check-sites")
+def check_sites_cmd(audit_dir: str):
+    """Right after S2: does every competitor URL open and show that brand (not a parked or wrong domain)?"""
+    from agency_growth.analysis.matrix import load_competitors
+    from agency_growth.research.site_check import check_sites
+
+    d = _dir(audit_dir)
+    res = check_sites([(c.slug, c.name, c.url) for c in load_competitors(d).competitors])
+    (d / "research").mkdir(exist_ok=True)
+    (d / "research" / "site-check.json").write_text(json.dumps(res, indent=2), encoding="utf-8")
+    emit({"ok": res["ok"], "to_fix": {s: res["sites"][s]["problem"] for s in res["to_fix"]},
+          "notes": {s: r["problem"] for s, r in res["sites"].items() if r["ok"] and r["problem"]}})
+
+
+@app.command("draft-report")
+def draft_report(audit_dir: str, force: bool = typer.Option(False, help="Overwrite an existing FINAL md.")):
+    """S9: write FINAL-brand-growth-audit.md with all headings and data tables; only <!-- WRITE: --> parts are left."""
+    from agency_growth.reporting.draft import run_draft
+
+    emit({"ok": True, **run_draft(_dir(audit_dir), force=force)})
 
 
 @app.command()
@@ -509,8 +532,13 @@ def render(audit_dir: str):
     html = render_html(final.read_text(encoding="utf-8"), meta.get("brand_slug", ""), meta.get("audit_id", ""), d)
     (d / "FINAL-brand-growth-audit.html").write_text(html, encoding="utf-8")
     xlsx = build_workbook(d, chk["verdict"])
+    from agency_growth.reporting.dashboard import run_dashboard
+
+    dash = run_dashboard(d)            # one-page, plain-language view of the whole audit
+    left = final.read_text(encoding="utf-8").count("<!-- WRITE:")
     emit({"ok": True, "verdict": chk["verdict"], "reasons": chk["reasons"], "at_a_glance": glance,
-          "files": [str(final), str(d / "FINAL-brand-growth-audit.html"), str(xlsx)]})
+          "unwritten_parts": left, "dashboard": dash["file"],
+          "files": [dash["file"], str(final), str(d / "FINAL-brand-growth-audit.html"), str(xlsx)]})
 
 
 def main():  # pragma: no cover

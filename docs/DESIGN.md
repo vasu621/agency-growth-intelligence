@@ -219,7 +219,7 @@ You push this repo to GitHub. Each team member connects it to Claude Code once (
 and gets, with no further input:
 
 1. A researched brand profile.
-2. Market research and 10–20 comparable brands (default 12).
+2. Market research and comparable brands (default 8, 5 with --quick; checked live with check-sites).
 3. What those brands do on their websites/offers, organic social, ads and influencers, with sources.
 4. A competitor × strategy matrix.
 5. All 15 growth levers scored and classified HIGH / MEDIUM / LOW, with reasons and evidence.
@@ -423,7 +423,7 @@ Dev: `pytest`, `pytest-httpx`, `ruff`.
 flowchart TD
     A["/brand-growth-audit URL + context"] --> B["launcher: env ready → doctor → init<br/>create or resume ./outputs/slug/audit-id"]
     B --> C["S1 brand-researcher<br/>crawl + ads meta + youtube on client, plus web research"]
-    C --> D["S2 market-researcher<br/>market + 10-20 comparable brands → validate"]
+    C --> D["S2 market-researcher<br/>market + 8 comparable brands → validate + check-sites"]
     D --> W["S2b crawl-competitors"]
     W --> E1["S3 competitor-analyst<br/>website, offers, growth evidence, marketplaces, retention"]
     W --> E2["S3 social-media-analyst<br/>youtube + organic social, formats"]

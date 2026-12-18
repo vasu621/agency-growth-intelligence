@@ -34,3 +34,7 @@ Sections: Snapshot (table) · Products and pricing · Positioning and value prop
 Every fact has an evidence tag. Do not invent numbers.
 
 Budget: ~30 tool calls. Finish by replying with 5 bullets: industry, price band, top 3 gaps, seed brands count, data that could not be found.
+
+**Hard limit:** the budget above +30%. When you reach it, stop researching, write the files with what you have, and tag what is missing `(Not found: time limit)`. A site or page that fails twice is skipped, not retried.
+If `MODE=quick`: about half the depth per brand (fewer posts, ads and creators read), same output files and format.
+

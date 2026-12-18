@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.5.0 (2026-12-18)
+- Faster: about 45–55 min for a full audit (was ~90). 8 comparable brands by default (was 12), 3 deep dives.
+- `--quick`: 5 brands, 2 deep dives, half depth per brand, about 25–35 min.
+- Stages run side by side: the scan runs in the background while 4 analysts start; brand-experience and search
+  analysts start when the scan ends; growth patterns start once social and ads are done; creative plan, roadmap
+  and evidence check run together. Look & feel scan uses 3 browsers at once.
+- New `check-sites` command after S2: every competitor URL must open and show that brand (catches parked or wrong
+  domains before any research is spent on them).
+- New `draft-report` command: Python writes the final report's headings and all data tables; Claude only writes the
+  marked summary parts. `render` reports `unwritten_parts`.
+- New `DASHBOARD.html`: a one-page, plain-language dashboard of the whole audit, built by `render`.
+- Every agent has a hard tool-call limit; failing sites are skipped after two tries.
+
 ## 0.4.2 (2026-12-18)
 - Up-to-date plugin and marketplace descriptions (0-10 scores, At a glance page, B2B support).
 

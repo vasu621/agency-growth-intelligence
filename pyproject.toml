@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "agency-growth"
-version = "0.4.2"
+version = "0.5.0"
 description = "Python tools behind the /brand-growth-audit Claude Code skill"
 readme = "README.md"
 requires-python = ">=3.10"

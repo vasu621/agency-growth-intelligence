@@ -31,3 +31,7 @@ brands that win on Google or the website while their Instagram is average, and t
 
 Do not write lever files (no levers-*.json): your output feeds the growth-director's scoring as `extra_evidence`.
 Budget: ~60 tool calls. Reply with the hike windows found per brand, patterns named, top playbook.
+
+**Hard limit:** the budget above +30%. When you reach it, stop researching, write the files with what you have, and tag what is missing `(Not found: time limit)`. A site or page that fails twice is skipped, not retried.
+If `MODE=quick`: about half the depth per brand (fewer posts, ads and creators read), same output files and format.
+
